@@ -3,9 +3,9 @@ export const part1 = String.raw`<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <title>SandStrike</title>
-<link rel="icon" type="image/png" href="?icon=1">
-<link rel="shortcut icon" type="image/png" href="?icon=1">
-<link rel="apple-touch-icon" href="?icon=1">
+<link rel="icon" type="image/png" href="https://i.ibb.co/qYyj8G1r/Sand-Strike.png" referrerpolicy="no-referrer">
+<link rel="shortcut icon" type="image/png" href="https://i.ibb.co/qYyj8G1r/Sand-Strike.png" referrerpolicy="no-referrer">
+<link rel="apple-touch-icon" href="https://i.ibb.co/qYyj8G1r/Sand-Strike.png" referrerpolicy="no-referrer">
 <script>
 (function(){
 var img=new Image();

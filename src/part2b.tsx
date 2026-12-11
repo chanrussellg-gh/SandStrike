@@ -759,7 +759,7 @@ emit(g.round);
 function endRound(win,why){
 if(g.ph!=='live')return;
 g.ph='end';g.pt=END_T;g.sc[win]++;g.rn++;
-g.b.post=win===0&&g.b.s==='planted'&&why!=='the bomb detonated';if(g.b.post)g.pt=Math.max(END_T,g.b.tm+2.5);
+g.b.post=win===0&&g.b.s==='planted'&&why!=='the bomb detonated';
 g.ws=g.ws||[0,0];g.ls=g.ls||[0,0];
 g.ws[win]++;g.ls[win]=0;g.ws[1-win]=0;g.ls[1-win]++;
 var wr=1800+Math.min(g.ws[win]-1,2)*200,lr=1200+Math.min(g.ls[1-win]-1,2)*200,i,p,e;

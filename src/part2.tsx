@@ -323,7 +323,8 @@ for(i=0;i<e.ph.length;i++)pend+=e.ph[i][1];
 e.ph.push([now,amt]);
 if(e.hp-pend-amt<=0){mpKill({k:myId,v:e.nid,h:hitHead?1:0});e.predK=now;}
 }
-function damage(e,amt,src){if(phase==='end')return; // post-round: only the bomb blast (which uses kill) can hurtif(!MP&&!e.kev)amt*=1.02;if(MP){if(src===ME&&e!==ME&&e.remote){netSend({t:'hit',id:e.nid,dmg:Math.round(amt*10)/10,h:hitHead?1:0,w:cur});mpPredict(e,amt);}return;}if(src&&src!==e&&src.team!==e.team&&!isDead(e)){(e.hit2||(e.hit2={}))[src===ME?'m':src.id]=src;}
+function damage(e,amt,src){if(phase==='end')return; // post-round: only the bomb blast (which uses kill) can hurt
+if(!MP&&!e.kev)amt*=1.02;if(MP){if(src===ME&&e!==ME&&e.remote){netSend({t:'hit',id:e.nid,dmg:Math.round(amt*10)/10,h:hitHead?1:0,w:cur});mpPredict(e,amt);}return;}if(src&&src!==e&&src.team!==e.team&&!isDead(e)){(e.hit2||(e.hit2={}))[src===ME?'m':src.id]=src;}
 if(e===ME){if(!pAlive)return;ph-=amt;if(ph<=50&&ME.kev)ME.kev=false;dmgT=0.5;pProg=0;hurtSnd();if(ph<=0){ph=0;kill(src,ME);}}
 else{
 if(e.dead)return;e.hp-=amt;if(e.hp<=50&&e.kev)e.kev=false;e.hurt=0.12;

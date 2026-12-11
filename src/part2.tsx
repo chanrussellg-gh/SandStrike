@@ -27,7 +27,6 @@ function endRound(win,txt){
 if(phase!=='live')return;
 phase='end';phT=END_T;score[win]++;rounds++;defEnd=/defused/.test(txt||'');payRound(win);
 endFx(win,score,(win===0?'Attackers':'Defenders')+' win - '+txt,false);
-if(bomb.post)phT=Math.max(END_T,bomb.timer+2.5); // stay in post-round until the bomb has gone off
 var acN=aceName();if(acN)banner.c=acN.toUpperCase()+' GOT AN ACE';
 }
 function aceName(){var i;if(rk>=5)return ME.name;for(i=0;i<bots.length;i++)if(!bots[i].absent&&(bots[i].rk||0)>=5)return bots[i].name;return '';}

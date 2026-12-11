@@ -258,11 +258,10 @@ async function dropLobby(db: any, lid: string) {
 }
 async function createLobby(name: any, cid: any, map?: any) {
   const db = await regDb();
-  const nm = String(name || "").replace(/[^\w \-\.!?']/g, "").trim().slice(
+  const base = (String(name || "").replace(/[^\w \-\.!?']/g, "").trim().slice(
     0,
     20,
-  );
-  if (!nm) return { err: "Enter a lobby name" };
+  ).trim()) || "Lobby";
   const owner = String(cid || "").slice(0, 40);
   if (!owner) return { err: "bad request" };
   const now = Date.now();
@@ -274,15 +273,17 @@ async function createLobby(name: any, cid: any, map?: any) {
     }),
   );
   for (const r of old) await dropLobby(db, String(r.lid));
-  // lobby names are unique among the lobbies that are currently alive (case-insensitive)
-  const same = objs(
-    await db.execute({
-      sql:
-        "SELECT lid FROM sd_lobbies WHERE hb>? AND lower(name)=lower(?) LIMIT 1",
-      args: [now - LOBBY_LIVE_MS, nm],
-    }),
+  // a name already used by a live lobby gets " (1)", " (2)"... (case-insensitive)
+  const taken = new Set(
+    objs(
+      await db.execute({
+        sql: "SELECT name FROM sd_lobbies WHERE hb>?",
+        args: [now - LOBBY_LIVE_MS],
+      }),
+    ).map((r) => String(r.name).toLowerCase()),
   );
-  if (same.length) return { err: "The lobby name already exists!" };
+  let nm = base;
+  for (let i = 1; taken.has(nm.toLowerCase()); i++) nm = base + " (" + i + ")";
   const cnt = objs(
     await db.execute({
       sql: "SELECT count(*) AS c FROM sd_lobbies WHERE hb>?",

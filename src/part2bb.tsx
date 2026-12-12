@@ -156,9 +156,9 @@ function xhErrUpd(){var now=performance.now(),dt=xhLastT?Math.min(0.1,Math.max(0
 if((XH.fe||XH.me)&&pAlive&&!gHold&&gAnim<0&&w&&!w.knife){
 if(XH.me)tgt+=xhMoveSpread(w);
 xhShotT+=dt;if(XH.fe){if(xhShotN!==xhSeenN){var n=xhShotN-xhSeenN;xhSeenN=xhShotN;xhFe=Math.min(0.085,xhFe+n*(1.1*Math.max(0,punchP-xhPP0)/n+0.7*Math.abs(punchY-xhPY0)/n+xhShotAcc+0.004));xhHold=0.06+w.dl*1.1;}
-else if(xhHold>0)xhHold-=dt;else xhFe*=Math.exp(-dt*8);tgt+=xhFe;}}
+else if(xhHold>0)xhHold-=dt;else xhFe=0;tgt+=xhFe;}}
 else{xhFe=0;xhSeenN=xhShotN;}xhPP0=punchP;xhPY0=punchY;
-tgt=Math.min(0.14,tgt);xhAng+=(tgt-xhAng)*Math.min(1,dt*(tgt>xhAng?22:9));if(xhAng<0.0005&&tgt===0)xhAng=0;
+xhAng=Math.min(0.14,tgt)*0.75;
 fov=(typeof lastCam!=='undefined'&&lastCam&&lastCam.fov)||1.13;fl=(xh.height/2)/Math.tan(fov/2);ex=Math.round(Math.tan(xhAng)*fl);
 if(Math.abs(ex-xhEx)>=1){xhEx=ex;return true;}return false;}
 function fire(){

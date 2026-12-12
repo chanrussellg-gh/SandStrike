@@ -854,7 +854,7 @@ r=m.p[k];
 if(r[0]===myId){
 ME.kills=r[10];ME.deaths=r[11];ME.assists=r[12];
 if(pAlive&&r[9]){if(r[8]<ph-0.5){dmgT=0.5;pProg=0;hurtSnd();}ph=r[8];}
-else if(pAlive&&!r[9]&&phase==='live'){pAlive=false;ph=0;mouseDown=false;pProg=0;specB=null;scoped=false;busy=false;}
+else if(pAlive&&!r[9]&&(phase==='live'||phase==='end')){pAlive=false;ph=0;mouseDown=false;pProg=0;specB=null;scoped=false;busy=false;}
 continue;
 }
 e=mpEnt(r[0]);if(!e){mpNeedLb=true;continue;}

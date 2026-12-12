@@ -158,7 +158,7 @@ if(XH.me)tgt+=xhMoveSpread(w);
 xhShotT+=dt;if(XH.fe){if(xhShotN!==xhSeenN){var n=xhShotN-xhSeenN;xhSeenN=xhShotN;xhFe=Math.min(0.085,xhFe+n*(1.1*Math.max(0,punchP-xhPP0)/n+0.7*Math.abs(punchY-xhPY0)/n+xhShotAcc+0.004));xhHold=0.06+w.dl*1.1;}
 else if(xhHold>0)xhHold-=dt;else xhFe=0;tgt+=xhFe;}}
 else{xhFe=0;xhSeenN=xhShotN;}xhPP0=punchP;xhPY0=punchY;
-xhAng=Math.min(0.14,tgt)*0.75;
+var tg=Math.min(0.14,tgt)*0.6;xhAng+=(tg-xhAng)*Math.min(1,dt*(tg>xhAng?45:20));if(xhAng<0.0004&&tg===0)xhAng=0;
 fov=(typeof lastCam!=='undefined'&&lastCam&&lastCam.fov)||1.13;fl=(xh.height/2)/Math.tan(fov/2);ex=Math.round(Math.tan(xhAng)*fl);
 if(Math.abs(ex-xhEx)>=1){xhEx=ex;return true;}return false;}
 function fire(){

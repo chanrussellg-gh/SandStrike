@@ -41,7 +41,7 @@ var BUY=[
 {id:'mp7',n:'MP7',c:2,p:1600,w:6},{id:'mp9',n:'MP9-S',c:2,p:1300,w:8},{id:'b686',n:'BERETTA 686',c:3,p:1400,w:7},
 {id:'b92',n:'BERETTA 92FS',c:4,p:0,w:2},{id:'glock',n:'GLOCK-18C',c:4,p:500,w:3},{id:'deagle',n:'DESERT EAGLE',c:4,p:800,w:10},
 {id:'gr0',n:'FLASHBANG',c:5,p:200,g:0},{id:'gr1',n:'SMOKE GRENADE',c:5,p:300,g:1},{id:'gr2',n:'HE GRENADE',c:5,p:300,g:2},{id:'gr3',n:'MOLOTOV',c:5,p:400,g:3},
-{id:'kev',n:'KEVLAR',c:6,p:600,k:1}];
+{id:'kev',n:'KEVLAR',c:6,p:800,k:1}];
 var botBuyT=0,ecoFresh=true,ws=[0,0],ls=[0,0],buyOpen=false,buyCat=1,buyEl=null,buyHov=null,gIdx=0;
 function ecoReset(e){e.pri=[];e.sec=2;e.kev=false;e.grs=[];}
 function ecoOffer(){var a=(Math.random()*4)|0,b=(a+1+((Math.random()*3)|0))%4;return [a,b];}
@@ -80,13 +80,13 @@ b.wk=b.pri.length?b.pri[0]:b.sec;b.lwk=b.wk;b.rldK=undefined;b.gren=-1;
 }
 function botTry(b,id){if(id==='awm')return false;var it=buyById(id);if(!it||it.g!==undefined||ecoCan(b,it,null))return false;ecoApply(b,it);return true;}
 function botBuy(b){
-var res=b.kev?0:600,prefs=['akm','hk','famas','mp7','mp9','b686'],i,it;
+var res=b.kev?0:800,prefs=['akm','hk','famas','mp7','mp9','b686'],i,it;
 if(Math.random()<0.4)prefs.unshift(prefs.splice(2,1)[0]);else if(Math.random()<0.3)prefs.unshift(prefs.splice(4,1)[0]);
 if(b.pri.length<1){
 for(i=0;i<prefs.length;i++){it=buyById(prefs[i]);if(it.p+res<=b.mo&&botTry(b,it.id))break;}
 if(!b.pri.length&&b.mo>=1300&&b.mo<2000+res){/* nothing affordable with the reserve: spend it on the cheapest weapon */botTry(b,b.mo>=1600?'mp7':(b.mo>=1400?'b686':'mp9'));}
 }
-if(!b.kev&&b.mo>=600)botTry(b,'kev');
+if(!b.kev&&b.mo>=800)botTry(b,'kev');
 if(b.sec===2&&b.mo>=800&&(!b.pri.length||Math.random()<0.4))botTry(b,'deagle');
 if(b.sec===2&&b.mo>=500&&(!b.pri.length||Math.random()<0.3))botTry(b,'glock');
 }

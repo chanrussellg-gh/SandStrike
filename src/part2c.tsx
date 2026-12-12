@@ -979,7 +979,7 @@ case 'ha':if(MP)mpHitAck(m.a);break;
 case 'left':if(MP&&m.n){feed.push({t:4,txt:String(m.n)+' disconnected.'});if(feed.length>5)feed.shift();}break;
 case 'eco':mpEco(m);break;
 case 'planted':if(MP){var pdw=bomb.pd;bomb.pd=0;bomb.site=m.site;if(!pdw){setBanner('BOMB PLANTED','',2.5);snd('plant');}}break;
-case 'boom':if(MP){boom=1.4;snd('boom');bomb.exploded=true;bomb.et=0;}break;
+case 'boom':if(MP){boom=1.4;snd('boom');bombFx();bomb.exploded=true;bomb.et=0;}break;
 case 'end':if(MP){var sndE=!mpEnd;mpEnd=true;phase='end';score=m.sc;endFx(m.win,m.sc,(m.win===0?'Attackers':'Defenders')+' win - '+m.why,!sndE);}break;
 case 'shot':
 if(MP){e=mpEnt(m.id);if(e&&e!==ME){var kw=WP[m.wk]||WP[0];e.kick=1;e.wk=m.wk;if(!kw.knife){e.flash=0.05;bSmoke(e);mpTracer(e,m.wk);}

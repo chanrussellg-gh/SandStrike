@@ -126,6 +126,8 @@ Cy(m,wp(F,u0+0.05,3.0,0.03),wp(F,u0+0.05,2.5,1.05),0.025,0.025,wc,5,2);
 Cy(m,wp(F,u1-0.05,3.0,0.03),wp(F,u1-0.05,2.5,1.05),0.025,0.025,wc,5,2);
 }
 var DPAL=[0x2d5f9c,0x7a4b24,0x2f7a5a,0xa63d2f],APAL=[[0xc0392b,0xf2e6c9],[0x2e6fb5,0xf2e6c9],[0x2f8f5a,0xf2e6c9],[0xd68910,0xf2e6c9]],BPAL=[0xb3261e,0xd68910,0x1f8a8a,0x6a3d9a];
+// fewer wall decorations: de_dune loses 20%, de_cobble 5% (deterministic per wall slot, so every player builds the same map). Dune awnings (they have collision) are never thinned.
+function decKeep(hh,salt){return ((Math.imul(hh|0,(2654435761+salt*40503)|0)>>>16)%100)>=(COB?5:20);}
 function deco(m,F,hh,roofed){
 if(COB){cobDeco(m,F,hh,roofed);return;}
 var k=hh%13,p2=DPAL[(hh>>4)&3];
@@ -605,16 +607,16 @@ else if(pz2===3){PB(m,ox,oz,tx,tz,nx,nz,0,2,WH+0.04,WH+0.34,0.36,0.04,wtc);PB(m,
 if(ha===1)PB(m,ox,oz,tx,tz,nx,nz,0.7,1.3,WH+0.42,WH+0.95,0.7,-0.3,wtc);
 if(ha===2)Cy(m,[ox+tx*1.0-nx*0.1,WH-0.22,oz+tz*1.0-nz*0.1],[ox+tx*1.0+nx*0.34,WH-0.22,oz+tz*1.0+nz*0.34],0.05,0.05,wtd,6,1);}
 else{PB(m,ox,oz,tx,tz,nx,nz,0,2,WH-0.34,WH-0.24,0.02,0.07,wtk);PB(m,ox,oz,tx,tz,nx,nz,0,0.85,WH+0.04,WH+0.58,0.4,0.04,wtc);PB(m,ox,oz,tx,tz,nx,nz,1.15,2,WH+0.04,WH+0.58,0.4,0.04,wtc);PB(m,ox,oz,tx,tz,nx,nz,0,0.9,WH+0.58,WH+0.68,0.44,0.1,wtk);PB(m,ox,oz,tx,tz,nx,nz,1.1,2,WH+0.58,WH+0.68,0.44,0.1,wtk);}
-if(!COB&&hh%4===0){var pu=0.25+((hh>>3)%10)*0.1,pw=0.5+((hh>>6)%4)*0.15,py=0.5+((hh>>9)%12)*0.12,ph2=0.35+((hh>>11)%3)*0.15,pq=shade(ox+tx*pu+nx*0.3,py+0.3,oz+tz*pu+nz*0.3,nx,0,nz,0.85);
+if(!COB&&hh%4===0&&decKeep(hh,1)){var pu=0.25+((hh>>3)%10)*0.1,pw=0.5+((hh>>6)%4)*0.15,py=0.5+((hh>>9)%12)*0.12,ph2=0.35+((hh>>11)%3)*0.15,pq=shade(ox+tx*pu+nx*0.3,py+0.3,oz+tz*pu+nz*0.3,nx,0,nz,0.85);
 B(m,ox+tx*pu,py,oz+tz*pu,ox+tx*(pu+pw)+nx*0.014,py+ph2,oz+tz*(pu+pw)+nz*0.014,mulc(rgb((hh&8)?0xa4573a:0x8d4a30),pq),1);
 B(m,ox+tx*(pu+0.05),py+0.04,oz+tz*(pu+0.05),ox+tx*(pu+pw-0.08)+nx*0.02,py+ph2-0.05,oz+tz*(pu+pw-0.08)+nz*0.02,mulc(rgb((hh&8)?0x93482e:0xa4573a),pq),1);}
-if(hh%3===0){var rbu=0.2+((hh>>4)%16)*0.1,rbo=0.12+((hh>>8)%6)*0.05,rs2=0.05+((hh>>12)%5)*0.02,rx0=ox+tx*rbu+nx*rbo,rz0=oz+tz*rbu+nz*rbo;
+if(hh%3===0&&decKeep(hh,2)){var rbu=0.2+((hh>>4)%16)*0.1,rbo=0.12+((hh>>8)%6)*0.05,rs2=0.05+((hh>>12)%5)*0.02,rx0=ox+tx*rbu+nx*rbo,rz0=oz+tz*rbu+nz*rbo;
 B(m,rx0-rs2,0,rz0-rs2,rx0+rs2*1.3,rs2*1.1,rz0+rs2,mulc(wa,shade(rx0,0.1,rz0,0,1,0,0.7)),1);
 B(m,rx0+rs2*1.6,0,rz0+rs2*0.5,rx0+rs2*2.3,rs2*0.7,rz0+rs2*1.4,mulc(wa,shade(rx0,0.1,rz0,0,1,0,0.7)),1);}
-if(hh%7===1){var cu=0.4+((hh>>5)%12)*0.1,cl2=shade(ox+tx*cu+nx*0.3,3.0,oz+tz*cu+nz*0.3,nx,0,nz,0.9);
+if(hh%7===1&&decKeep(hh,3)){var cu=0.4+((hh>>5)%12)*0.1,cl2=shade(ox+tx*cu+nx*0.3,3.0,oz+tz*cu+nz*0.3,nx,0,nz,0.9);
 B(m,ox+tx*cu,2.9,oz+tz*cu,ox+tx*(cu+0.6)+nx*0.05,3.0,oz+tz*(cu+0.6)+nz*0.05,mulc([0.2,0.2,0.21],cl2),1);}
-wallClutter(m,hh,ox,oz,tx,tz,nx,nz);
-if(G[az*N+ax]===0)deco(m,{cx:ox+tx,cz:oz+tz,tx:tx,tz:tz,nx:nx,nz:nz},hh,!!ROOF[az*N+ax]);
+if(decKeep(hh,4))wallClutter(m,hh,ox,oz,tx,tz,nx,nz);
+if(G[az*N+ax]===0&&((!COB&&hh%13===5)||decKeep(hh,5)))deco(m,{cx:ox+tx,cz:oz+tz,tx:tx,tz:tz,nx:nx,nz:nz},hh,!!ROOF[az*N+ax]);
 }
 }
 for(var vz=1;vz<N;vz++)for(var vx=1;vx<N;vx++){

@@ -145,7 +145,7 @@ o[0]+=Math.cos(yaw)*0.5*leanA;o[2]+=Math.sin(yaw)*0.5*leanA;castShot(ME,o,d,dmg,
 var bsLeft=0;
 function startReload(){var w=WP[cur];if(!pAlive||gHold||w.knife||reloading||w.ammo>=w.mag||w.res<=0)return;bsLeft=0;reloading=true;rescopeT=0;reloadT=0;scoped=false;snd('reload',w);selfPing(10,'reload');if(MP)netSend({t:'rl',wk:cur});}
 // ---- crosshair firing / movement error: the gap grows by the same spread the gun really has (movement) and by the recoil kick plus the shot's own spread (firing)
-var xhEx=0,xhAng=0,xhShotAcc=0,xhShotT=9,xhLastT=0;
+var xhEx=0,xhAng=0,xhShotAcc=0,xhShotT=9,xhLastT=0,xhShotN=0,xhSeenN=0,xhFe=0,xhHold=0,xhPP0=0,xhPY0=0;
 function xhMoveSpread(w){var air=!onGround,running=pSpd>0.9&&!pCr&&!pWalk,walking=pWalk&&pSpd>0.5,mov=pSpd>0.9;
 var mvg=pSpd>0.5,sp=0;
 // per-weapon inaccuracy presets come from INAC (part2.tsx); AWM keeps its own scoped preset: still/crouch still/crouch moving 0, walking 0.108, moving 0.144, jump in place 0.195, jumping while moving 0.2028, crouch jump 0.144, crouch jumping while moving 0.180648 (unscoped AWM keeps its hip-fire spread)
@@ -155,7 +155,9 @@ return sp;}
 function xhErrUpd(){var now=performance.now(),dt=xhLastT?Math.min(0.1,Math.max(0,(now-xhLastT)/1000)):0.016,tgt=0,w=WP[cur],fov,fl,ex;xhLastT=now;
 if((XH.fe||XH.me)&&pAlive&&!gHold&&gAnim<0&&w&&!w.knife){
 if(XH.me)tgt+=xhMoveSpread(w);
-xhShotT+=dt;if(XH.fe)tgt+=0.3*(Math.abs(punchP)+0.6*Math.abs(punchY))+xhShotAcc*Math.max(0,1-xhShotT/0.22);}
+xhShotT+=dt;if(XH.fe){if(xhShotN!==xhSeenN){var n=xhShotN-xhSeenN;xhSeenN=xhShotN;xhFe=Math.min(0.085,xhFe+n*(1.1*Math.max(0,punchP-xhPP0)/n+0.7*Math.abs(punchY-xhPY0)/n+xhShotAcc+0.004));xhHold=0.06+w.dl*1.1;}
+else if(xhHold>0)xhHold-=dt;else xhFe*=Math.exp(-dt*8);tgt+=xhFe;}}
+else{xhFe=0;xhSeenN=xhShotN;}xhPP0=punchP;xhPY0=punchY;
 tgt=Math.min(0.14,tgt);xhAng+=(tgt-xhAng)*Math.min(1,dt*(tgt>xhAng?22:9));if(xhAng<0.0005&&tgt===0)xhAng=0;
 fov=(typeof lastCam!=='undefined'&&lastCam&&lastCam.fov)||1.13;fl=(xh.height/2)/Math.tan(fov/2);ex=Math.round(Math.tan(xhAng)*fl);
 if(Math.abs(ex-xhEx)>=1){xhEx=ex;return true;}return false;}
@@ -179,7 +181,7 @@ var mvg=pSpd>0.5,sp=0;
 // per-weapon inaccuracy presets come from INAC (part2.tsx); AWM keeps its own scoped preset: still/crouch still/crouch moving 0, walking 0.108, moving 0.144, jump in place 0.195, jumping while moving 0.2028, crouch jump 0.144, crouch jumping while moving 0.180648 (unscoped AWM keeps its hip-fire spread)
 if(w.scope){var im=1,sfc=1;if(air){im=(pCr&&mvg)?1.2:1.3;sfc=mov?1.3:1.25;if(pCr)sfc*=(mov?0.965:0.95);}else if(mvg)im=pCr?1.085:1.2;if(scoped){if(air)sp=pCr?(mvg?0.180648:0.144):(mvg?0.2028:0.195);else if(!mvg||pCr)sp=0;else sp=walking?0.108:0.144;}else sp=(0.14+(running?0.04:((walking&&!pCr)?0.03:0)))*sfc*im;}
 else sp=inacOf(w.k,air?(pCr?(mvg?8:7):(mvg?6:5)):(pCr?(mvg?2:1):(walking?3:(running?4:0))));
-xhShotAcc=sp;xhShotT=0;
+xhShotAcc=sp;xhShotT=0;xhShotN++;
 ya+=(Math.random()*2-1)*sp;pa+=(Math.random()*2-1)*sp;
 pa=Math.max(-1.55,Math.min(1.55,pa));
 if(w.pel){FALL=w.fall;pelSnd=false;pelMode=true;for(var pi=0;pi<w.pel;pi++){var pr=Math.sqrt(Math.random())*0.064616,pth=Math.random()*6.2832;hitscan(ya+Math.cos(pth)*pr,Math.max(-1.55,Math.min(1.55,pa+Math.sin(pth)*pr)),w.dmg,0);}pelMode=false;FALL=null;}

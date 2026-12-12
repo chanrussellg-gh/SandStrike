@@ -443,7 +443,7 @@ if(cull)gl.enable(gl.CULL_FACE);
 /* ===== GRENADES / SMOKE / FIRE / DEFUSE KIT ===== */
 var GN=['FLASHBANG','SMOKE GRENADE','HE GRENADE','MOLOTOV'];
 var kit={state:'none',holder:null,x:0,z:0,fetch:null};
-var gType=-1,gHold=false,gAnim=-1,gReq=0,gSpawned=false,gShortT=false;
+var gTk=-1,gCn=0,gType=-1,gHold=false,gAnim=-1,gReq=0,gSpawned=false,gShortT=false;
 var nades=[],clouds=[],fires=[],blasts=[],gpuf=[];
 var flashT=0,flashDur=2.5,hurtGate=0,smokeFog=0,fireBurn=0,fireDmgT=0.5,fireSndT=0,flEl=null;
 function makePuff(c){var m=[],N=14,rd=[],k;for(k=0;k<N;k++)rd.push(0.86+((k*37)%7)/7*0.28);
@@ -520,8 +520,8 @@ function updGren(dt){
 buyTick();
 if(gReq){if(gHold&&gAnim<0&&switchT>=1&&(phase==='live'||phase==='end')&&!busy&&pAlive){gShortT=(gReq===2);gAnim=0;gSpawned=false;mouseDown=false;snd('gpin');}gReq=0;}
 if(gAnim>=0){gAnim+=dt;
-if(!gSpawned&&gAnim>=0.16){gSpawned=true;throwNade(gShortT);}
-if(gAnim>=0.5){gAnim=-1;gHold=false;ME.grs.splice(gIdx,1);gIdx=0;gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;switchT=0;cd=0.25;mouseDown=false;snd('switch',WP[cur]);}}
+if(!gSpawned&&gAnim>=0.16){gSpawned=true;gTk=gType;gCn=ME.grs.filter(function(q){return q===gTk;}).length;throwNade(gShortT);}
+if(gAnim>=0.5){gAnim=-1;gHold=false;var gk=ME.grs.indexOf(gTk);if(gSpawned&&gk>=0&&ME.grs.filter(function(q){return q===gTk;}).length>=gCn)ME.grs.splice(gk,1);gIdx=0;gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;switchT=0;cd=0.25;mouseDown=false;snd('switch',WP[cur]);}}
 }
 function cloudR(c){return c.R*(1-Math.exp(-c.age*4.2));}
 function cloudA(c){return Math.min(1,c.age*4)*Math.min(1,Math.max(0,(c.life-c.age)/2.2));}

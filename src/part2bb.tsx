@@ -114,7 +114,7 @@ if(v>0.03){curPan=clamp(Math.sin(Math.atan2(x-vX,-(z-vZ))-vYaw),-1,1);snd(k?'def
 function rlSnd(e,w){if(!w||w.knife||!AC)return;var dm=Math.hypot(vX-e.x,vZ-e.z),v=clamp(1-dm/25.2,0,1);v=v*v*(los(vX,vZ,e.x,e.z)?1:0.5);
 if(v>0.03){curPan=clamp(Math.sin(Math.atan2(e.x-vX,-(e.z-vZ))-vYaw),-1,1);snd('reload',w,v*1.1);curPan=0;}}
 function botStep(b){if(b.sil)return;
-var dm=Math.hypot(vX-b.x,vZ-b.z),v=clamp(1-dm/25.2,0,1);v=v*v*(los(vX,vZ,b.x,b.z)?1:0.5);
+var dm=Math.hypot(vX-b.x,vZ-b.z),v=clamp(1-dm/35.28,0,1);v=v*v*(los(vX,vZ,b.x,b.z)?1:0.5);
 if(v>0.03){curPan=clamp(Math.sin(Math.atan2(b.x-vX,-(b.z-vZ))-vYaw),-1,1);snd('step',null,v*1.1);curPan=0;}
 b.sc=(b.sc||0)+1;if(b.sc%3===0)noise(b.x,b.z,14,b);
 }
@@ -390,16 +390,16 @@ var ox0=px,oz0=pz;tryMove(pvx*dt,pvz*dt);bodyPush(dt);
 if(Math.abs(px-ox0)<Math.abs(pvx*dt)*0.5)pvx=0;
 if(Math.abs(pz-oz0)<Math.abs(pvz*dt)*0.5)pvz=0;
 var sp1=Math.sqrt(pvx*pvx+pvz*pvz);pSpd=sp1;pCr=crouch;pWalk=walkK;pSil=quiet;
-if(onGround&&sp1>0.6){moving=true;bobT+=dt*sp1*2.2;stAcc+=dt*sp1;if(stAcc>2.0){stAcc=0;if(!quiet){snd('step',null,0.72);selfPing(11,'step');}}if(!quiet&&sp1>2.2)pNoise=11;}
+if(onGround&&sp1>0.6){moving=true;bobT+=dt*sp1*2.2;stAcc+=dt*sp1;if(stAcc>2.0){stAcc=0;if(!quiet){snd('step',null,0.72);selfPing(15.4,'step');}}if(!quiet&&sp1>2.2)pNoise=15.4;}
 var lt=leanToggle?leanTog:((K.KeyE?1:0)-(K.KeyQ?1:0));
 if(lt&&!busy){var lrx=Math.cos(yaw),lrz=Math.sin(yaw);if(blkP(px+lrx*lt*0.6,pz+lrz*lt*0.6,0.1,jz))lt*=0.3;}else lt=0;
 leanA+=(lt-leanA)*Math.min(1,dt*10);
 bobAmp+=((moving?(walkK?0.8:1):0)-bobAmp)*Math.min(1,dt*8);
 eyeH+=((crouch?1.15:1.62)-eyeH)*Math.min(1,dt*12);
-if(K.Space&&!spPrev)jb=0.14;spPrev=!!K.Space;if(jb>0)jb-=dt;if((jb>0||wheelJ)&&onGround&&phase!=='freeze'&&!busy){vz=5;onGround=false;jb=0;snd('jump');selfPing(9,'jump');}wheelJ=false;
+if(K.Space&&!spPrev)jb=0.14;spPrev=!!K.Space;if(jb>0)jb-=dt;if((jb>0||wheelJ)&&onGround&&phase!=='freeze'&&!busy){vz=5;onGround=false;jb=0;snd('jump');selfPing(12.6,'jump');}wheelJ=false;
 var fy=topAtB(px,pz,0.3,jz);
 if(onGround){if(jz<fy-0.001)jz=Math.min(fy,jz+14*dt);else if(jz>fy+0.02){if(jz-fy<=0.52)jz=Math.max(fy,jz-14*dt);else{onGround=false;vz=0;}}}
-else{if(vz>0){var ce=ceilAt(px,pz,0.3,jz);if(ce<1e8&&jz+vz*dt+HB>ce){jz=Math.max(jz,ce-HB);vz=0;}}jz+=vz*dt;vz-=14*dt;fy=topAtB(px,pz,0.3,jz);if(vz<=0&&jz<=fy){var lv=-vz;jz=fy;vz=0;onGround=true;snd('land',null,Math.max(0.6,Math.min(1,lv/5)));selfPing(11*Math.max(0.6,Math.min(1,lv/5)),'land');}}
+else{if(vz>0){var ce=ceilAt(px,pz,0.3,jz);if(ce<1e8&&jz+vz*dt+HB>ce){jz=Math.max(jz,ce-HB);vz=0;}}jz+=vz*dt;vz-=14*dt;fy=topAtB(px,pz,0.3,jz);if(vz<=0&&jz<=fy){var lv=-vz;jz=fy;vz=0;onGround=true;snd('land',null,Math.max(0.6,Math.min(1,lv/5)));selfPing(15.4*Math.max(0.6,Math.min(1,lv/5)),'land');}}
 if(ONBODY&&onGround)tryMove(ONBODY[0]*3.4*dt,ONBODY[1]*3.4*dt); // slide off a head
 palmPush();unstick();
 if(bsLeft>0&&(!w.burst||reloading||busy||(phase!=='live'&&phase!=='end')))bsLeft=0;

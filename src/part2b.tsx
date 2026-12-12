@@ -772,7 +772,7 @@ ecoDirty=true;
 emit({t:'end',win:win,why:why,sc:g.sc.slice()});
 }
 // ---------- one game step (runs 30x per second, and immediately after every action that matters) ----------
-function blast(b){var i,p;emit({t:'boom'});for(i=0;i<P.length;i++){p=P[i];if(p.al&&Math.hypot(p.x-b.x,p.z-b.z)<14)die(p,0,0);}}
+function blast(b){var i,p;emit({t:'boom'});for(i=0;i<P.length;i++){p=P[i];if(p.al&&Math.hypot(p.x-b.x,p.z-b.z)<20)die(p,0,0);}}
 function liveStep(dt,dfcId){
 var i,p,b=g.b,q;
 g.rt-=dt;

@@ -22,7 +22,9 @@ var defEnd=false;
 function matchWon(win,sc){return win>=0&&win===ME.team&&!!sc&&sc[win]>=WIN_ROUNDS;}
 function endFx(win,sc,sub,mute){bomb.post=win===0&&bomb.state==='planted'&&!bomb.exploded; // attackers won with the bomb still armed
 var mw=matchWon(win,sc),mine=win===ME.team;setBanner(mw?'MATCH WON':(mine?'ROUND WON':'ROUND LOST'),mw?'YOUR TEAM WINS THE GAME '+sc[win]+' - '+sc[1-win]:sub,END_T);if(!mute)snd(mw?'matchwin':(mine?'win':'lose'));}
-function bombBlast(){boom=1.4;snd('boom');bomb.exploded=true;bomb.et=0;if(pAlive&&Math.hypot(px-bomb.x,pz-bomb.z)<14){ph=0;kill(null,ME);killedBy='THE BOMB';}bots.forEach(function(b){if(!b.dead&&Math.hypot(b.x-bomb.x,b.z-bomb.z)<14)kill(null,b);});}
+var BOMB_R=20; // lethal radius (world units): covers the whole bombsite plus a good stretch around it
+function bombFx(){var by=(bomb.y||0)+0.3;blasts.push({x:bomb.x,y:by,z:bomb.z,age:0,life:0.9,smax:5.5,w:0});puffBurst(bomb.x,by,bomb.z,22,1,6.5,1.0,3.2,0.6,1.9);}
+function bombBlast(){boom=1.4;snd('boom');bombFx();bomb.exploded=true;bomb.et=0;if(pAlive&&Math.hypot(px-bomb.x,pz-bomb.z)<BOMB_R){ph=0;try{kill(null,ME);}catch(e){pAlive=false;}killedBy='THE BOMB';}bots.forEach(function(b){if(!b.dead&&Math.hypot(b.x-bomb.x,b.z-bomb.z)<BOMB_R){try{kill(null,b);}catch(e){b.dead=true;}}});}
 function endRound(win,txt){
 if(phase!=='live')return;
 phase='end';phT=END_T;score[win]++;rounds++;defEnd=/defused/.test(txt||'');payRound(win);
@@ -303,7 +305,7 @@ if(victim===ME){pAlive=false;killedBy=src?(src===ME?'YOURSELF':src.name):'';mous
 else{victim.dead=true;victim.fall=0;victim.tgt=null;victim.path=null;victim.route=[];}
 victim.deaths++;victim.blind=0;
 if(victim.kit){victim.kit=false;kit.state='dropped';kit.holder=null;kit.x=vx;kit.z=vz;kit.y=vy;kit.fetch=null;}
-if(src&&src!==victim)src.kills++;if(!MP&&src&&src!==victim&&victim.team!==src.team)giveMoney(src,((src===ME?(!gHold&&WP[cur]&&WP[cur].knife):(WP[src.wk|0]&&WP[src.wk|0].knife)))?750:200);if(src&&src!==ME&&src!==victim&&victim.team!==src.team)src.rk=(src.rk||0)+1;if(phase==='end'&&src.rk>=5)banner.c=String(src.name).toUpperCase()+' GOT AN ACE';if(src===ME&&victim!==ME&&victim.team!==ME.team){rk++;snd('kill',null,rk);if(rk>=5){if(phase==='end')banner.c=String(ME.name).toUpperCase()+' GOT AN ACE';else setBanner('ACE','Five kills this round',2.5);}}
+if(src&&src!==victim)src.kills++;if(!MP&&src&&src!==victim&&victim.team!==src.team)giveMoney(src,((src===ME?(!gHold&&WP[cur]&&WP[cur].knife):(WP[src.wk|0]&&WP[src.wk|0].knife)))?750:200);if(src&&src!==ME&&src!==victim&&victim.team!==src.team)src.rk=(src.rk||0)+1;if(phase==='end'&&src&&src.rk>=5)banner.c=String(src.name).toUpperCase()+' GOT AN ACE';if(src===ME&&victim!==ME&&victim.team!==ME.team){rk++;snd('kill',null,rk);if(rk>=5){if(phase==='end')banner.c=String(ME.name).toUpperCase()+' GOT AN ACE';else setBanner('ACE','Five kills this round',2.5);}}
 feed.push({t:4,txt:(src&&src!==victim?src.name:(src?victim.name:'BOMB'))+'  >  '+victim.name});if(feed.length>5)feed.shift();
 if(bomb.state==='carried'&&bomb.carrier===victim){bomb.state='dropped';bomb.carrier=null;bomb.x=vx;bomb.z=vz;bomb.y=vy;bomb.fetch=null;}
 if(src&&src!==victim&&src.team!==victim.team){

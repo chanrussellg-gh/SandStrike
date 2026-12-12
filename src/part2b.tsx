@@ -660,7 +660,7 @@ lbUiX(m);
 // Pure game logic (no networking, no DOM). The transport layer gives it an "out" object: out.rel(player,msg) delivers a message
 // reliably to one player, out.unrel(fromPlayer,msg) broadcasts a cosmetic message (shots / scope sounds) to everybody else.
 function heNew(out){
-var MAXT=5,MAXP=10,FREEZE_T=12,END_T=5,ROUND_T=115,BOMB_T=35,DEFUSE_T=8,DEFKIT_T=4,WIN=13,HALF=12,LOBBY_CD=8,STALE_MS=12000,GRACE_MS=450;
+var MAXT=5,MAXP=10,FREEZE_T=12,END_T=5,ROUND_T=115,BOMB_T=35,DEFUSE_T=8,DEFKIT_T=4,WIN=13,HALF=12,LOBBY_CD=8,STALE_MS=12000,GRACE_MS=150;
 var ATK_SP=MAP_ATK,DEF_SP=MAP_DEF,SITE=SITES.map(function(s){return {x:s.x,z:s.z};});
 var KNIFE=4;
 var BODY=[24,20,26.0396,19.5979,100,130,17,24.2,15.8,18.335,45,73,4],HEAD=[100,60,41.5007,53.1941,100,390,51,72.6,47.2,55.005,105,73,4];

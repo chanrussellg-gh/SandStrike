@@ -70,7 +70,7 @@ h1 .b{display:block;color:#ff4d5e;text-shadow:0 4px 0 #a3182f,0 8px 0 #5c0c1a,0 
 #setPanel label{color:#fff;font-size:18px;margin-bottom:8px;letter-spacing:1px}
 #sensVal{color:#ffb82e;font-weight:bold;font-size:24px;margin:4px 0 10px}
 #sensRange{width:300px;accent-color:#ffb82e;cursor:pointer}
-#volVal{color:#ffb82e;font-weight:bold;font-size:24px;margin:4px 0 10px}
+#volVal,#resVal{color:#ffb82e;font-weight:bold;font-size:24px;margin:4px 0 10px}
 #volRange{width:300px;accent-color:#ffb82e;cursor:pointer}
 #nameInput{width:290px;padding:12px;font-size:20px;border-radius:8px;border:2px solid #ffb82e;background:#10151f;color:#fff;text-align:center;margin:9px;font-family:inherit}
 #namePanel,#sidePanel,#modePanel,#lobbyPanel,#lobListPanel{display:none}#modePanel.errmode label,#modePanel.errmode #modeBots,#modePanel.errmode #modeMp{display:none}#lobListPanel.creating #llList,#lobListPanel.creating #llNew,#lobListPanel.creating #llJoin{display:none}
@@ -119,6 +119,9 @@ h1 .b{display:block;color:#ff4d5e;text-shadow:0 4px 0 #a3182f,0 8px 0 #5c0c1a,0 
 <label for="volRange" style="margin-top:22px">VOLUME</label>
 <div id="volVal">70%</div>
 <input type="range" id="volRange" min="0" max="1" step="0.01" value="0.7">
+<label for="resRange" style="margin-top:22px">3D RESOLUTION</label>
+<div id="resVal">100%</div>
+<input type="range" id="resRange" min="1" max="100" step="1" value="100">
 <label style="margin-top:22px">LEAN MODE</label>
 <button class="btn" id="leanBtn">HOLD</button>
 <label style="margin-top:14px">PERFORMANCE STATISTICS</label>
@@ -131,6 +134,8 @@ h1 .b{display:block;color:#ff4d5e;text-shadow:0 4px 0 #a3182f,0 8px 0 #5c0c1a,0 
 <div class="xrow"><span>DOT</span><input type="checkbox" id="xhDot" checked><b></b></div>
 <div class="xrow" id="xhDszRow"><span>DOT SIZE</span><input type="range" id="xhDsz" min="0" max="5" step="0.5" value="1"><b id="xhDszV">1</b></div>
 <div class="xrow"><span>OUTLINE</span><input type="checkbox" id="xhOut" checked><b></b></div>
+<div class="xrow"><span>FIRING ERROR</span><input type="checkbox" id="xhFe"><b></b></div>
+<div class="xrow"><span>MOVEMENT ERROR</span><input type="checkbox" id="xhMe"><b></b></div>
 <div id="xhCols"></div>
 </div>
 <button class="btn" id="backBtn">BACK</button>
@@ -158,17 +163,18 @@ var stage=document.getElementById('stage'),cv=document.getElementById('game'),hu
 cv.width=W;cv.height=H;hud.width=W;hud.height=H;
 // the 3D view and the HUD are rendered at the real screen resolution (device pixels, capped at ~1440p for speed) instead of a
 // fixed 1280x720 that the browser stretches; all game/HUD coordinates stay in the 1280x720 logical space
-var rsW=W,rsH=H;
+var rsW=W,rsH=H,res3=100;try{var rv0=parseInt(localStorage.getItem('dd_res'),10);if(rv0>=1&&rv0<=100)res3=rv0;}catch(e){}
 function rsz(){var d=Math.min(window.devicePixelRatio||1,2),rw=Math.round(stage.clientWidth*d),rh=Math.round(stage.clientHeight*d),k=Math.sqrt(2560*1440/Math.max(1,rw*rh));
 if(k<1){rw=Math.round(rw*k);rh=Math.round(rh*k);}
 rw=Math.max(W,rw);rh=Math.max(H,rh);
-if(cv.width!==rw||cv.height!==rh){cv.width=rw;cv.height=rh;}
+var q3=(res3>=1&&res3<=100?res3:100)/100,cw=Math.max(16,Math.round(rw*q3)),chh=Math.max(16,Math.round(rh*q3));
+if(cv.width!==cw||cv.height!==chh){cv.width=cw;cv.height=chh;}
 if(hud.width!==rw||hud.height!==rh){hud.width=rw;hud.height=rh;}
 rsW=rw;rsH=rh;}
 function fit(){var s=Math.min(window.innerWidth/W,window.innerHeight/H);stage.style.width=Math.floor(W*s)+'px';stage.style.height=Math.floor(H*s)+'px';onFit();}
 function xhUpd(){if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!(typeof playing!=='undefined'&&playing))xhS=stage.clientWidth/W;}
 function onFit(){xhUpd();rsz();var d=window.devicePixelRatio||1;xh.width=Math.max(1,Math.round(stage.clientWidth*d));xh.height=Math.max(1,Math.round(stage.clientHeight*d));xhDirty=false;if(xhPrevFn)xhPrevFn();}
-function xhFrame(show){if(!show){if(xhDirty){xhx.clearRect(0,0,xh.width,xh.height);xhDirty=false;}return;}if(xhDirty&&!xhNeed)return;xhx.clearRect(0,0,xh.width,xh.height);drawXhair(xhx,Math.floor(xh.width/2),Math.floor(xh.height/2),xhS*xh.width/stage.clientWidth);xhDirty=true;xhNeed=false;}
+function xhFrame(show){if(!show){if(xhDirty){xhx.clearRect(0,0,xh.width,xh.height);xhDirty=false;}return;}try{if(typeof xhErrUpd==='function'&&xhErrUpd())xhNeed=true;}catch(e){}if(xhDirty&&!xhNeed)return;xhx.clearRect(0,0,xh.width,xh.height);drawXhair(xhx,Math.floor(xh.width/2),Math.floor(xh.height/2),xhS*xh.width/stage.clientWidth,typeof xhEx==='number'?xhEx:0);xhDirty=true;xhNeed=false;}
 window.addEventListener('resize',fit);fit();
 var gl=cv.getContext('webgl',{antialias:true,alpha:false,depth:true,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'})||cv.getContext('experimental-webgl');
 var hx=hud.getContext('2d');
@@ -185,18 +191,20 @@ sensRange.value=sens;sensVal.textContent=sens.toFixed(2);
 var masterVol=0.7;try{var sv=parseFloat(localStorage.getItem('dd_vol'));if(sv>=0&&sv<=1)masterVol=sv;}catch(e){}
 var volRange=document.getElementById('volRange'),volVal=document.getElementById('volVal');
 volRange.value=masterVol;volVal.textContent=Math.round(masterVol*100)+'%';
+var resRange=document.getElementById('resRange'),resVal=document.getElementById('resVal');resRange.value=res3;resVal.textContent=res3+'%';
+resRange.addEventListener('input',function(){res3=Math.max(1,Math.min(100,Math.round(parseFloat(resRange.value))||100));resVal.textContent=res3+'%';try{localStorage.setItem('dd_res',String(res3));}catch(e){}rsz();});
 volRange.addEventListener('input',function(){masterVol=parseFloat(volRange.value);volVal.textContent=Math.round(masterVol*100)+'%';try{localStorage.setItem('dd_vol',String(masterVol));}catch(e){}if(typeof BUS!=='undefined'&&BUS)BUS.gain.value=0.85*masterVol;});
 sensRange.addEventListener('input',function(){sens=parseFloat(sensRange.value);sensVal.textContent=sens.toFixed(2);try{localStorage.setItem('dd_sens',String(sens));}catch(e){}});
 document.getElementById('setBtn').onclick=function(){resultEl.style.display='none';mainPanel.style.display='none';setPanel.style.display='flex';};
 document.getElementById('backBtn').onclick=function(){setPanel.style.display='none';mainPanel.style.display='flex';};
-var XH={len:2.5,th:1,gap:2,dot:1,dsz:1,out:1,col:0},XCOL=['#ffffff','#00ffff','#00ff00','#ffff00','#b04bff','#ff69b4','#ff9a1f','#ff2a2a'],XCN=['WHITE','CYAN','GREEN','YELLOW','PURPLE','PINK','ORANGE','RED'];
+var XH={len:2.5,th:1,gap:2,dot:1,dsz:1,out:1,col:0,fe:0,me:0},XCOL=['#ffffff','#00ffff','#00ff00','#ffff00','#b04bff','#ff69b4','#ff9a1f','#ff2a2a'],XCN=['WHITE','CYAN','GREEN','YELLOW','PURPLE','PINK','ORANGE','RED'];
 try{var xs=JSON.parse(localStorage.getItem('dd_xh'));if(xs){var xold=xs.v!==2;for(var xk in XH){var xv=xs[xk];if(typeof xv==='number'&&xv>=0&&xv<=(xk==='col'?7:5)){
-if(xk==='dot'||xk==='out')XH[xk]=xv?1:0;else if(xk==='col')XH[xk]=Math.round(xv);
+if(xk==='dot'||xk==='out'||xk==='fe'||xk==='me')XH[xk]=xv?1:0;else if(xk==='col')XH[xk]=Math.round(xv);
 else{if(xold){if(xk==='th')xv=xv/2;else if(xk==='dsz')xv=xv>=1?(xv+1)/2:0;else if(xk==='len')xv=xv*3/4;}XH[xk]=Math.max(0,Math.min(5,Math.round(xv*2)/2));}}}}}catch(e){}
-function drawXhair(g,cx,cy,k){
+function drawXhair(g,cx,cy,k,ex){
 k=k>0?k:1;var uq=Math.max(1,Math.round(k));
 var L=XH.len*2.4,T=XH.th,G=XH.gap*2,D=(XH.dot&&XH.dsz>0)?XH.dsz:0,col=XCOL[XH.col],R=[],i,r;
-var Lp=XH.len>0?(Math.round(XH.len*2)+1)*uq:0,Tp=T>0?Math.max(1,Math.round(T*k*1.6)):0,Gp=Math.round(XH.gap*2)*uq,Dp=D>0?Math.max(1,Math.round(D*k*1.6)):0,Op=XH.out?Math.max(1,Math.round(k)):0;
+var Lp=XH.len>0?(Math.round(XH.len*2)+1)*uq:0,Tp=T>0?Math.max(1,Math.round(T*k*1.6)):0,Gp=Math.round(XH.gap*2)*uq+Math.max(0,Math.round(ex||0)),Dp=D>0?Math.max(1,Math.round(D*k*1.6)):0,Op=XH.out?Math.max(1,Math.round(k)):0;
 cx=Math.round(cx);cy=Math.round(cy);
 var B=Tp>0?Tp:Dp,a=Math.floor(B/2),x0=cx-a,y0=cy-a,x1=x0+Tp,y1=y0+Tp;
 if(Lp>0&&Tp>0){R.push([x0-Gp-Lp,y0,Lp,Tp]);R.push([x1+Gp,y0,Lp,Tp]);R.push([x0,y0-Gp-Lp,Tp,Lp]);R.push([x0,y1+Gp,Tp,Lp]);}
@@ -214,7 +222,7 @@ function save(){try{var o={v:2},k;for(k in XH)o[k]=XH[k];localStorage.setItem('d
 function mark(){for(var i=0;i<sw.length;i++)sw[i].className='xsw'+(i===XH.col?' on':'');}
 ids.forEach(function(q){var el=document.getElementById(q[1]),vl=document.getElementById(q[2]);el.value=XH[q[0]];vl.textContent=XH[q[0]];
 el.addEventListener('input',function(){XH[q[0]]=Math.max(0,Math.min(5,Math.round(parseFloat(el.value)*2)/2))||0;vl.textContent=XH[q[0]];save();prev();});});
-['dot','out'].forEach(function(k){var el=document.getElementById(k==='dot'?'xhDot':'xhOut');el.checked=!!XH[k];el.addEventListener('change',function(){XH[k]=el.checked?1:0;dotUI();save();prev();});});
+['dot','out','fe','me'].forEach(function(k){var el=document.getElementById({dot:'xhDot',out:'xhOut',fe:'xhFe',me:'xhMe'}[k]);el.checked=!!XH[k];el.addEventListener('change',function(){XH[k]=el.checked?1:0;dotUI();save();prev();});});
 XCOL.forEach(function(c,i){var b=document.createElement('button');b.className='xsw';b.title=XCN[i];b.style.background=c;b.addEventListener('click',function(){XH.col=i;mark();save();prev();});cols.appendChild(b);sw.push(b);});
 mark();dotUI();prev();
 var xsb=document.getElementById('setBtn'),xob=xsb.onclick;xsb.onclick=function(){if(xob)xob.apply(this,arguments);prev();};

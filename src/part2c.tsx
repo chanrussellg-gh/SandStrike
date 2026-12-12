@@ -921,7 +921,7 @@ tyw=s0.yaw+wrap(s1.yaw-s0.yaw)*f;
 if(Math.hypot(tx-b.x,tz-b.z)>6){b.x=tx;b.z=tz;b.jy=ty;b.yaw=tyw;}
 else{var k=Math.min(1,dt*60),ky=Math.min(1,dt*90);b.x+=(tx-b.x)*k;b.z+=(tz-b.z)*k;var jpy=b.jy||0;b.jy=jpy+(ty-jpy)*ky;b.yaw+=wrap(tyw-b.yaw)*k;
 // other players' jumps are heard too (every hop of a bunnyhop)
-if(Math.abs(b.jy-jpy)<0.004){if(b.jgr===false){var ldm=Math.hypot(vX-b.x,vZ-b.z),lv2=clamp(1-ldm/26.46,0,1);lv2=lv2*lv2*(los(vX,vZ,b.x,b.z)?1:0.6);if(lv2>0.03){curPan=clamp(Math.sin(Math.atan2(b.x-vX,-(b.z-vZ))-vYaw),-1,1);snd('land',null,Math.min(1,lv2*1.1));curPan=0;}}b.jgr=true;}else if(b.jgr&&dt>0&&(b.jy-jpy)/dt>2.6){b.jgr=false;var jdm=Math.hypot(vX-b.x,vZ-b.z),jv=clamp(1-jdm/25.2,0,1)*(los(vX,vZ,b.x,b.z)?1:0.6);if(jv>0.06){curPan=clamp(Math.sin(Math.atan2(b.x-vX,-(b.z-vZ))-vYaw),-1,1);snd('jump');curPan=0;}}}
+if(Math.abs(b.jy-jpy)<0.004){if(b.jgr===false){var ldm=Math.hypot(vX-b.x,vZ-b.z),lv2=clamp(1-ldm/37.044,0,1);lv2=lv2*lv2*(los(vX,vZ,b.x,b.z)?1:0.6);if(lv2>0.03){curPan=clamp(Math.sin(Math.atan2(b.x-vX,-(b.z-vZ))-vYaw),-1,1);snd('land',null,Math.min(1,lv2*1.1));curPan=0;}}b.jgr=true;}else if(b.jgr&&dt>0&&(b.jy-jpy)/dt>2.6){b.jgr=false;var jdm=Math.hypot(vX-b.x,vZ-b.z),jv=clamp(1-jdm/35.28,0,1)*(los(vX,vZ,b.x,b.z)?1:0.6);if(jv>0.06){curPan=clamp(Math.sin(Math.atan2(b.x-vX,-(b.z-vZ))-vYaw),-1,1);snd('jump');curPan=0;}}}
 }
 b.ln=(b.ln||0)+((b.tln||0)-(b.ln||0))*Math.min(1,dt*10);
 var spd=dt>0?Math.hypot(b.x-ox,b.z-oz)/dt:0;b.mvS=(b.mvS||0)+(spd-(b.mvS||0))*Math.min(1,dt*10);

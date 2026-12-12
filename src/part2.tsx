@@ -225,7 +225,7 @@ allE.forEach(function(e){e.kit=false;e.blind=0;});
 if(kh){kh.kit=true;if(kh.kev)kh.kevRef=1;kh.kev=true;kit={state:'carried',holder:kh,x:0,z:0,fetch:null};}else kit={state:'none',holder:null,x:0,z:0,fetch:null};
 allE.forEach(function(e){if(e.kevRef){e.kevRef=0;e.mo=Math.min(9000,(e.mo||0)+50);}});
 allE.forEach(function(e){if((e.kit||e===car)&&e.grs&&e.grs.length){e.grs.length=0;e.mo=Math.min(9000,(e.mo||0)+50);}});
-allE.forEach(function(e){e.gren=-1;});ME.offer=ecoOffer();gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;gIdx=0;gHold=false;gAnim=-1;gReq=0;gSpawned=false;nades.length=0;clouds.length=0;fires.length=0;blasts.length=0;gpuf.length=0;flashT=0;smokeFog=0;fireBurn=0;fireDmgT=0.5;
+allE.forEach(function(e){e.gren=-1;});ME.offer=ecoOffer();gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;gIdx=0;gHold=false;gAnim=-1;gReq=0;gSpawned=false;nades.length=0;clouds.length=0;fires.length=0;blasts.length=0;gpuf.length=0;SHELLS.length=0;selfRings.length=0;flashT=0;smokeFog=0;fireBurn=0;fireDmgT=0.5;
 var pri=Math.random()<0.5?0:1;strat=(Math.random()*5)|0;var sc3=0;
 atk.forEach(function(e){if(e===ME)return;var si=strat===0?0:(strat===1?1:(strat===2?((sc3++)%2):(e===car?pri:(Math.random()<0.65?pri:1-pri))));e.plan=sitePlan(si,e===car);});
 bots.forEach(function(b){

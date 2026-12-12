@@ -24,6 +24,7 @@ for(i=clouds.length-1;i>=0;i--){clouds[i].age+=dt;if(clouds[i].age>=clouds[i].li
 for(i=fires.length-1;i>=0;i--){fires[i].age+=dt;if(fires[i].age>=fires[i].life)fires.splice(i,1);}
 for(i=blasts.length-1;i>=0;i--){blasts[i].age+=dt;if(blasts[i].age>=blasts[i].life)blasts.splice(i,1);}
 for(i=gpuf.length-1;i>=0;i--){var q=gpuf[i];q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;var dk=Math.exp(-1.6*dt);q.vx*=dk;q.vz*=dk;q.vy*=Math.exp(-1.1*dt);q.rot+=q.rs*dt;if(q.age>=q.life)gpuf.splice(i,1);}
+for(i=selfRings.length-1;i>=0;i--){selfRings[i].t+=dt;if(selfRings[i].t>=0.9)selfRings.splice(i,1);}if(!pAlive)selfRings.length=0;shellStep(dt);
 fireDmgT-=dt;if(fireDmgT<=0){fireDmgT+=0.1;fires.slice().forEach(fireTickDmg);}
 smokeFog=0;var ey=lastCam?lastCam.e[1]:1.6;
 clouds.forEach(function(c){var R=cloudR(c),a=cloudA(c);if(ey<c.by-0.2||ey>c.by+3.9)return;var d=Math.hypot(vX-c.x,vZ-c.z),dep=R*0.98-d;if(dep>0)smokeFog=Math.max(smokeFog,clamp(dep/1.3,0,1)*clamp(a*1.6,0,1));});
@@ -90,7 +91,7 @@ gl.uniform1f(U1.al,1);gl.depthMask(true);gl.disable(gl.BLEND);if(cull)gl.enable(
 function drawGFX(r,u,f,e){
 var i,n,p;
 gl.uniform3f(U1.tint,0,0,0);gl.uniform2f(U1.sh,1,1);
-drawShadows();
+drawShadows();drawShells();
 for(i=0;i<nades.length;i++){n=nades[i];if(n.k!==1&&clouds.length&&segSmoke(e[0],e[1],e[2],n.x,n.y,n.z))continue;if(inSph(n.x,n.y,n.z,0.5))drawMesh(nadeMesh[n.k],mM(mT(n.x,n.y,n.z),mM(mRY(n.rx),mRX(n.rz))));}
 if(!clouds.length&&!fires.length&&!blasts.length&&!gpuf.length)return;
 var cull=gl.isEnabled(gl.CULL_FACE);if(cull)gl.disable(gl.CULL_FACE);
@@ -378,6 +379,7 @@ hx.save();
 hx.transform(rs/4*c,-rs/4*s,rs/4*s,rs/4*c,RX-rs*(c*vX+s*vZ),RY+rs*(s*vX-c*vZ));
 hx.globalAlpha=0.9;hx.drawImage(rmc,0,0);
 hx.restore();
+if(pAlive&&selfRings.length){selfRings.forEach(function(g){var tt=g.t,ex=Math.min(1,tt/0.28),rr=Math.min(RR-2,g.r*rs*(1-Math.pow(1-ex,3))),al=tt<0.28?0.85:0.85*Math.max(0,1-(tt-0.28)/0.62);hx.lineWidth=2;hx.strokeStyle='rgba(255,255,255,'+al.toFixed(3)+')';hx.fillStyle='rgba(255,255,255,'+(al*0.08).toFixed(3)+')';hx.beginPath();hx.arc(RX,RY,rr,0,6.2832);hx.fill();hx.stroke();});}
 function P(x,z){
 var dx=x-vX,dz=z-vZ,rx=(dx*c+dz*s)*rs,ry=(-dx*s+dz*c)*rs,d=Math.sqrt(rx*rx+ry*ry);
 if(d>RR-6){rx*=(RR-6)/d;ry*=(RR-6)/d;}

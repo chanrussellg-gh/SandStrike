@@ -819,7 +819,7 @@ phase='freeze';phT=FREEZE_T;roundT=ROUND_T;pProg=0;boom=0;
 bomb={state:'carried',carrier:mpEnt(m.car),x:0,z:0,site:-1,timer:0,dprog:0,dflag:false,defusing:false,defuser:null,fetch:null,bt:0,dkit:false};
 var kid=m.kit||0;kit={state:kid?'carried':'none',holder:mpEnt(kid),x:0,z:0,fetch:null};ME.kit=(kid===myId);
 bots.forEach(function(bb){if(bb.remote){bb.kit=(bb.nid===kid);}bb.blind=0;});
-ecoSyncME(true);gIdx=0;gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;gHold=false;gAnim=-1;gReq=0;gSpawned=false;nades.length=0;clouds.length=0;fires.length=0;blasts.length=0;gpuf.length=0;SHELLS.length=0;selfRings.length=0;flashT=0;smokeFog=0;fireBurn=0;
+ecoSyncME(true);gIdx=0;gType=ME.grs.length?ME.grs[0]:-1;ME.gren=gType;gHold=false;gAnim=-1;gReq=0;gSpawned=false;nades.length=0;clouds.length=0;fires.length=0;blasts.length=0;gpuf.length=0;SHELLS.length=0;selfSnd={};ringR=0;ringA=0;flashT=0;smokeFog=0;fireBurn=0;
 WP.forEach(function(w){w.ammo=w.mag||0;w.res=(w.mag||0)*(w.k===7?3:2);w.rdy=0;});
 sp=m.spawns[myId];
 if(sp){

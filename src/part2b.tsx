@@ -666,7 +666,7 @@ var MAXT=5,MAXP=10,FREEZE_T=12,END_T=5,ROUND_T=115,BOMB_T=35,DEFUSE_T=8,DEFKIT_T
 var ATK_SP=MAP_ATK,DEF_SP=MAP_DEF,SITE=SITES.map(function(s){return {x:s.x,z:s.z};});
 var KNIFE=4;
 var BODY=[24,20,26.0396,19.5979,100,130,17,24.2,15.8,18.335,45,73,4],HEAD=[100,60,41.5007,53.1941,100,390,51,72.6,47.2,55.005,105,73,4];
-var BUYS={awm:{c:0,p:4800,w:5},akm:{c:1,p:2900,w:0},hk:{c:1,p:2700,w:1},famas:{c:1,p:2200,w:9},mp7:{c:2,p:1600,w:6},mp9:{c:2,p:1300,w:8},b686:{c:3,p:1400,w:7},b92:{c:4,p:0,w:2},glock:{c:4,p:500,w:3},deagle:{c:4,p:800,w:10},gr0:{c:5,p:200,g:0},gr1:{c:5,p:300,g:1},gr2:{c:5,p:300,g:2},gr3:{c:5,p:400,g:3},kev:{c:6,p:600,k:1}};
+var BUYS={awm:{c:0,p:4800,w:5},akm:{c:1,p:2900,w:0},hk:{c:1,p:2700,w:1},famas:{c:1,p:2200,w:9},mp7:{c:2,p:1600,w:6},mp9:{c:2,p:1300,w:8},b686:{c:3,p:1400,w:7},b92:{c:4,p:0,w:2},glock:{c:4,p:500,w:3},deagle:{c:4,p:800,w:10},gr0:{c:5,p:200,g:0},gr1:{c:5,p:300,g:1},gr2:{c:5,p:300,g:2},gr3:{c:5,p:400,g:3},kev:{c:6,p:800,k:1}};
 function num(v,d){return typeof v==='number'&&isFinite(v)?v:d;}
 function ci(v,lo,hi){return Math.max(lo,Math.min(hi,Math.floor(num(v,lo))));}
 function cl(v,lo,hi){return Math.max(lo,Math.min(hi,num(v,0)));}

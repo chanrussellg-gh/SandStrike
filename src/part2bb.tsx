@@ -143,7 +143,8 @@ var cpp=Math.cos(p),d=[Math.sin(a)*cpp,Math.sin(p),-Math.cos(a)*cpp],o=[px,eyeY(
 o[0]+=Math.cos(yaw)*0.5*leanA;o[2]+=Math.sin(yaw)*0.5*leanA;castShot(ME,o,d,dmg,pen||0);
 }
 var bsLeft=0;
-function startReload(){var w=WP[cur];if(!pAlive||gHold||w.knife||reloading||w.ammo>=w.mag||w.res<=0)return;bsLeft=0;reloading=true;rescopeT=0;reloadT=0;scoped=false;snd('reload',w);selfPing(10,'reload');if(MP)netSend({t:'rl',wk:cur});}
+var rlEvI=0,rlEj=false;
+function startReload(){var w=WP[cur];if(!pAlive||gHold||w.knife||reloading||w.ammo>=w.mag||w.res<=0)return;bsLeft=0;reloading=true;rescopeT=0;reloadT=0;rlEvI=0;rlEj=false;scoped=false;snd('reload',w);if(MP)netSend({t:'rl',wk:cur});}
 // ---- crosshair firing / movement error: the gap grows by the same spread the gun really has (movement) and by the recoil kick plus the shot's own spread (firing)
 var xhEx=0,xhAng=0,xhShotAcc=0,xhShotT=9,xhLastT=0,xhShotN=0,xhSeenN=0,xhFe=0,xhHold=0,xhPP0=0,xhPY0=0;
 function xhMoveSpread(w){var air=!onGround,running=pSpd>0.9&&!pCr&&!pWalk,walking=pWalk&&pSpd>0.5,mov=pSpd>0.9;
@@ -355,7 +356,9 @@ if(!scoped&&scopeA<0.01)scopeA=0;
 var lm=lmAt(px,pz);vmS+=(lm[0]-vmS)*Math.min(1,dt*6);vmA+=(lm[1]-vmA)*Math.min(1,dt*6);
 if(!pAlive){busy=false;scoped=false;pNoise=0;pSil=false;pWalk=false;pSpd=0;leanA=0;pvx=0;pvz=0;return;}
 if(stabT>0){stabT-=dt;if(stabT<=0)doStab();}
-if(reloading){reloadT+=dt;if(reloadT>=w.rl){reloading=false;var nd=w.mag-w.ammo,tk=Math.min(nd,w.res);w.ammo+=tk;w.res-=tk;}}
+if(reloading){reloadT+=dt;var rlc=RLCLS[w.k],rle=RLEV[rlc],rlu=reloadT/w.rl;if(rle)while(rlEvI<rle.length&&rlu>=rle[rlEvI][0]){noise(px,pz,rle[rlEvI][1],ME);selfPing(rle[rlEvI][1],'reload');rlEvI++;}
+if(rlc==='shot'&&!rlEj&&rlu>=RLK.shot.eject){rlEj=true;shellMe(w);shellMe(w);}
+if(reloadT>=w.rl){reloading=false;var nd=w.mag-w.ammo,tk=Math.min(nd,w.res);w.ammo+=tk;w.res-=tk;}}
 if(sinceShot>Math.min(w.dl||0.1,0.14)+0.06){
 var dk=Math.exp(-(w.k===5?5:3.4)*dt);punchP*=dk;punchY*=dk;
 if(Math.abs(punchP)<0.0004)punchP=0;if(Math.abs(punchY)<0.0004)punchY=0;
@@ -473,7 +476,7 @@ var nadeMesh=[0,1,2,3].map(function(t){var m=[];nadeBody(m,t,0);return upload(m)
 var kitMesh=(function(){var m=[];B(m,-0.2,0,-0.13,0.2,0.13,0.13,0x2f6fb0);B(m,-0.21,0.11,-0.14,0.21,0.13,0.14,0x234f80);B(m,-0.035,0.13,-0.1,0.035,0.136,0.1,0xffffff);B(m,-0.1,0.13,-0.035,0.1,0.136,0.035,0xffffff);B(m,-0.06,0.13,0.13,0.06,0.17,0.14,0x2a2c30);return upload(m);})();
 var shellMesh=(function(){var m=[];B(m,-0.5,-0.5,-1,0.5,0.5,1,0xd9a834);B(m,-0.58,-0.58,-1,0.58,0.58,-0.72,0xa87a22);return upload(m);})();
 var SHELLS=[],SHK=[[0.056,0.0058],[0.045,0.0056],[0.019,0.0048],[0.019,0.0048],null,[0.069,0.0085],[0.03,0.0042],[0.07,0.0105],[0.019,0.0048],[0.045,0.0056],[0.033,0.0075]];
-var selfSnd={},ringR=0,ringA=0,plPing=-9,SDUR={step:0.75,jump:0.5,land:0.5,shot:0.6,reload:1.2,knife:0.5,sw:0.4,scope:0.5,gpin:0.4,throw:0.6,plant:0.9};
+var selfSnd={},ringR=0,ringA=0,plPing=-9,SDUR={step:0.75,jump:0.5,land:0.5,shot:0.6,reload:1.4,knife:0.5,sw:0.4,scope:0.5,gpin:0.4,throw:0.6,plant:0.9};
 // radar ring around yourself: ONE ring only, sized by the loudest sound you are making right now; it stays up while that sound continues (footsteps keep it up) and fades once everything goes quiet
 function selfPing(r,key){if(!pAlive||!(r>0))return;key=key||'x';selfSnd[key]={r:r,u:gt+(SDUR[key]||0.6)};}
 function ringStep(dt){var R=0,k;if(!pAlive)selfSnd={};for(k in selfSnd){if(selfSnd[k].u<=gt)delete selfSnd[k];else if(selfSnd[k].r>R)R=selfSnd[k].r;}

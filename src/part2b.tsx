@@ -129,6 +129,90 @@ if(gAnim>=0){if(th<0.32){var w1=th/0.32;tz=0.1*w1;ty=0.05*w1;trx=-0.35*w1;}else{
 var vb=mM(mT(0.2+ox+ks*0.1,-0.19-oy+ty-ks*0.45,-0.5+oz+tz+ks*0.04),mM(mRZ(sx*1.6-(o.ln||0)*0.14+ks*0.2),mM(mRY(0.1+sx*2.4),mRX(-1.1+sy*2.2+trx+ks*0.2))));
 drawMesh(vm.m,vb);
 }
+// ===================== RELOAD ANIMATION =====================
+// RLK (in the sound code) holds the key moments of each reload as fractions of the reload time, so the animation, the sounds and the noise events all stay in step.
+// Every pose is in gun space (before the viewmodel transform): hand path keys -> left-hand offset (skinned arm), magazine offsets, charging handle, barrels, right hand (AWM bolt)
+var RLCLS=['rifle','rifle','pistol','pistol','','awm','smg','shot','smg','rifle','pistol'];
+var RLC={
+0:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.38],G:[-0.05,-0.115,-0.14],pd:[0,-0.15,-0.08],P:[-0.13,-0.3,-0.22],S:[-0.048,0.012,-0.07],mc:[0,-0.13,-0.14],chd:0.07},
+1:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.35],G:[-0.05,-0.115,-0.105],pd:[0,-0.16,-0.02],P:[-0.13,-0.3,-0.2],S:[-0.048,0.0,-0.1],mc:[0,-0.12,-0.1],chd:0},
+5:{pose:[-0.03,0.07,0.06,0.08,0,-0.45],H:[0,-0.005,-0.4],G:[-0.05,-0.085,-0.14],pd:[0,-0.17,0],P:[-0.13,-0.3,-0.22],S:[-0.048,0.0,-0.1],mc:[0,-0.08,-0.14],R0:[0.02,-0.075,0.055],knob:[0.083,-0.006,0.013]},
+6:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.23],G:[-0.05,-0.095,0.04],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
+8:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.27],G:[-0.05,-0.095,0.04],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
+9:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.36],G:[-0.05,-0.115,0.17],pd:[0,-0.17,0.03],P:[-0.13,-0.33,0.0],S:[-0.05,0.015,-0.31],mc:[0,-0.12,0.17],chd:0},
+2:{pose:[-0.05,0.15,-0.05,0.3,0,-0.5],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.12,-0.28,0.1],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+3:{pose:[-0.05,0.15,-0.05,0.3,0,-0.5],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.12,-0.28,0.1],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+10:{pose:[-0.05,0.15,-0.05,0.3,0,-0.5],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.12,-0.28,0.1],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+7:{pose:[-0.03,0.06,0.05,0.12,0,-0.5],H:[0,-0.05,-0.47],hinge:[0,-0.045,-0.21],P:[-0.13,-0.3,-0.25],BR:[-0.035,-0.03,-0.27],ang:0.5}
+};
+var RP={lx:0,ly:0,lz:0,rx:0,ry:0,rz:0,mo:null,mn:null,ch:null,br:null,sh:0,shA:null,shB:null,slap:0,gun:0},rlV=[0,0,0],rlW=[0,0,0];
+function rss(t){t=t<0?0:(t>1?1:t);return t*t*(3-2*t);}
+function rlPath(k,u,o){var n=k.length,i,a,b,t;
+if(u<=k[0][0]){o[0]=k[0][1][0];o[1]=k[0][1][1];o[2]=k[0][1][2];return;}
+for(i=1;i<n;i++){if(u<=k[i][0]){a=k[i-1];b=k[i];t=rss((u-a[0])/((b[0]-a[0])||1));o[0]=a[1][0]+(b[1][0]-a[1][0])*t;o[1]=a[1][1]+(b[1][1]-a[1][1])*t;o[2]=a[1][2]+(b[1][2]-a[1][2])*t;return;}}
+b=k[n-1][1];o[0]=b[0];o[1]=b[1];o[2]=b[2];}
+function rlAdd(a,b,s){return [a[0]+b[0]*(s===undefined?1:s),a[1]+b[1]*(s===undefined?1:s),a[2]+b[2]*(s===undefined?1:s)];}
+function rlPiv(c,px,py,pz,rx,rz){return mM(mT(c[0]+px,c[1]+py,c[2]+pz),mM(mRX(rx),mM(mRZ(rz),mT(-c[0],-c[1],-c[2]))));}
+function rlKeys(c,cls,K){var H=c.H,G=c.G,P=c.P,S=c.S,pd=c.pd||[0,0,0],Gp=rlAdd(G,pd),Wb=cls==='pistol'?rlAdd(G,[0,-0.15,0.01]):rlAdd(G,pd,0.85),Sp=S?rlAdd(S,[0.012,0,0]):S;
+if(cls==='pistol')return [[0,H],[K.rel,H],[K.drop+0.04,P],[K.grab+0.02,P],[K.ins-0.1,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[K.rel2-0.06,H],[K.rel2-0.03,S],[K.rel2,Sp],[K.rel2+0.03,S],[0.96,H],[1,H]];
+if(cls==='awm')return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.07,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[1,H]];
+return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.06,Wb],[K.ins,G],[K.seat,G],[K.rack0-0.04,S],[K.rack0,S],[K.rack0+0.03,Sp],[K.rack1,S],[0.96,H],[1,H]];}
+function rlPose(idx,u){
+var c=RLC[idx],cls=RLCLS[idx],K=RLK[cls],P=RP,Ph=rlV,i,t,mo=null,mn=null,pull,dt;
+P.mo=null;P.mn=null;P.ch=null;P.br=null;P.sh=0;P.slap=0;P.rx=0;P.ry=0;P.rz=0;
+if(!c||!K){P.lx=0;P.ly=0;P.lz=0;return P;}
+if(cls==='shot'){
+var th=c.ang*(rss((u-K.open+0.06)/0.1)-rss((u-K.close+0.04)/0.1)),hg=c.hinge,Hr,hp=[0,0,0];
+function rotp(p,a){var y=p[1]-hg[1],z=p[2]-hg[2],cs=Math.cos(-a),sn=Math.sin(-a);return [p[0],hg[1]+y*cs-z*sn,hg[2]+y*sn+z*cs];}
+Hr=rotp(c.H,c.ang);
+if(!c.kl)c.kl=[[0,c.H],[K.eject+0.02,Hr],[K.grab-0.05,Hr],[K.grab,c.P],[K.grab+0.04,c.P],[K.ins1-0.03,c.BR],[K.ins2+0.02,c.BR],[K.close-0.06,Hr],[K.close-0.04,Hr]];
+if(u<K.eject+0.02||u>K.close-0.04)hp=rotp(c.H,th);else rlPath(c.kl,u,hp);
+P.lx=hp[0]-c.H[0];P.ly=hp[1]-c.H[1];P.lz=hp[2]-c.H[2];
+P.br=th>0.0005?rlPiv(hg,0,0,0,-th,0):null;
+P.sh=(u>=K.grab+0.03&&u<K.ins1+0.1)?1:0;
+if(P.sh){if(!P.shA)P.shA=[0,0,0];if(!P.shB)P.shB=[0,0,0];
+ t=rss((u-K.ins1+0.05)/0.07);
+ var bA=rotp([0,0.022,-0.2],th),bB=rotp([0,-0.012,-0.2],th);
+ P.shA[0]=hp[0]+0.0*(1-t)+(bA[0]-hp[0])*t;P.shA[1]=hp[1]+0.012*(1-t)+(bA[1]-hp[1]-0.0)*t;P.shA[2]=hp[2]+(bA[2]-hp[2])*t;
+ P.shB[0]=hp[0]+0.0*(1-t)+(bB[0]-hp[0])*t;P.shB[1]=hp[1]-0.004*(1-t)+(bB[1]-hp[1])*t;P.shB[2]=hp[2]+(bB[2]-hp[2])*t;
+ if(u>K.ins2+0.03)P.sh=0;}
+return P;}
+if(!c.kl)c.kl=rlKeys(c,cls,K);
+rlPath(c.kl,u,Ph);P.lx=Ph[0]-c.H[0];P.ly=Ph[1]-c.H[1];P.lz=Ph[2]-c.H[2];
+var G=c.G,pd=c.pd||[0,0,0],mcc=c.mc;
+// ---- the old magazine
+if(cls==='pistol'){dt=(u-K.rel)/0.14;if(u>=K.rel&&dt<1){mo=rlPiv(mcc,0.012*dt,-0.02*dt-0.55*dt*dt*0.5,0,-0.6*dt,0.4*dt);}else if(u<K.rel)mo=mT(0,0,0);}
+else{
+ if(u<K.drop){var pl=((Ph[0]-G[0])*pd[0]+(Ph[1]-G[1])*pd[1]+(Ph[2]-G[2])*pd[2])/(pd[0]*pd[0]+pd[1]*pd[1]+pd[2]*pd[2]);pl=pl<0?0:(pl>1?1:pl);mo=mT(pd[0]*pl,pd[1]*pl,pd[2]*pl);}
+ else{dt=(u-K.drop)/0.13;if(dt<1)mo=rlPiv(mcc,pd[0]-0.07*dt,pd[1]-0.55*dt*dt*0.5,pd[2]+0.03*dt,-0.5*dt,0.9*dt);}
+}
+P.mo=mo;
+// ---- the new magazine: carried by the hand to the well, then seated
+if(u>=K.grab){if(u<K.ins)mn=mT(Ph[0]-G[0],Ph[1]-G[1],Ph[2]-G[2]);else{mn=mT(0,0,0);}
+ if(u>=K.ins&&u<K.seat){t=Math.sin((u-K.ins)/(K.seat-K.ins)*Math.PI);mn=mT(0,-0.006*t,0);}}
+P.mn=mn;
+P.slap=Math.max(0,1-Math.abs(u-K.ins)/0.035);
+// ---- charging handle / bolt
+if(cls==='awm'){
+ var b1=K.bolt1,b2=K.bolt2,b3=K.bolt3,b4=K.bolt4,lift=rss((u-b1)/0.04)-rss((u-b4+0.03)/0.04),back=rss((u-b1-0.04)/0.05)-rss((u-b3+0.03)/0.04),ang=lift*1.15,kn=c.knob,cs=Math.cos(ang),sn=Math.sin(ang),kx=kn[0]*cs-(kn[1]-0.006)*sn,ky=kn[0]*sn+(kn[1]-0.006)*cs+0.006;
+ if(back<0)back=0;
+ P.ch=(lift>0.001||back>0.001)?mM(mT(0,0,0.11*back),mM(mT(0,0.006,0),mM(mRZ(ang),mT(0,-0.006,0)))):null;
+ var Rk=[[0,[0,0,0]],[b1-0.05,[0,0,0]],[b1-0.01,[kn[0]-c.R0[0],kn[1]-c.R0[1],kn[2]-c.R0[2]]],[b4+0.01,[kn[0]-c.R0[0],kn[1]-c.R0[1],kn[2]-c.R0[2]]],[b4+0.05,[0,0,0]],[1,[0,0,0]]];
+ rlPath(Rk,u,rlW);P.rx=rlW[0]+(kx-kn[0])*(lift>0?1:0);P.ry=rlW[1]+(ky-kn[1])*(lift>0?1:0);P.rz=rlW[2]+0.11*back;
+}else if(cls==='rifle'&&c.chd){
+ t=rss((u-K.rack0+0.01)/0.025)-rss((u-K.rack1-0.01)/0.03);P.ch=t>0.001?mT(0,0,c.chd*t):null;}
+return P;}
+function drawVMParts(vm,vb,idx,u){
+var P=u>=0?rlPose(idx,u):null,M;
+if(vm.lh){if(P)skinSet(vm.lh,vm.lhS,P.lx,P.ly,P.lz);else skinSet(vm.lh,vm.lhS,0,0,0);drawMesh(vm.lh,vb);}
+if(vm.rh){if(P)skinSet(vm.rh,vm.rhS,P.rx,P.ry,P.rz);else skinSet(vm.rh,vm.rhS,0,0,0);drawMesh(vm.rh,vb);}
+if(vm.ch)drawMesh(vm.ch,(P&&P.ch)?mM(vb,P.ch):vb);
+if(vm.br)drawMesh(vm.br,(P&&P.br)?mM(vb,P.br):vb);
+if(vm.mg){
+ if(!P)drawMesh(vm.mg,vb);
+ else{if(P.mo)drawMesh(vm.mg,mM(vb,P.mo));if(P.mn)drawMesh(vm.mg,mM(vb,P.mn));}}
+if(P&&P.sh&&VMT[ME.team===1?1:0].shell){var sh=VMT[ME.team===1?1:0].shell;drawMesh(sh,mM(vb,mT(P.shA[0],P.shA[1],P.shA[2])));drawMesh(sh,mM(vb,mT(P.shB[0],P.shB[1],P.shB[2])));}
+}
 function drawVM(idx,o){
 var w=WP[idx],vm=VMT[ME.team===1?1:0][idx<6?idx:idx+5],off=vm.off,ba=o.ba||0,bt=o.bt,sx=o.sx||0,sy=o.sy||0,vb;
 var e=o.eq===undefined?1:o.eq,x1=e-1,eb=e>=1?1:1+2.4*x1*x1*x1+1.4*x1*x1,q=1-eb;
@@ -148,12 +232,13 @@ spin=0.5*ie*Math.sin(s3*PI*2);ix+=-0.08*ie;iy+=0.05*ie;iz+=0.08*ie;irx+=0.18*ie;
 vb=mM(mT(0.2+ox-sw2*0.16+ks*0.1+ix,-0.19-kb-ks*0.4-sw2*0.02+iy,-0.52-sw2*0.05+kz+ks*0.04+iz),mM(mRZ(rz-q*0.35+ks*0.25+irz),mM(mRY(0.2+sw2*0.85+ry-q*0.28),mM(mRX(-1.3+sw2*0.2+rx+q*1.05+ks*0.2+irx),mRY(spin)))));
 }else{
 var rl=o.rl,env=0,rack=0;
-if(rl>=0){var a1=Math.min(1,rl/0.26),a2=Math.min(1,(1-rl)/0.22);a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=rl>0.74?Math.sin((rl-0.74)/0.26*PI)*0.05:0;}
+if(rl>=0){var a1=Math.min(1,rl/0.26),a2=Math.min(1,(1-rl)/0.22);a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=0;}
 var kk=o.kick||0,fr=o.fr||0;
-vb=mM(mT(off[0]+ox+env*0.015,off[1]-oy-env*0.13,off[2]+oz+kk*0.07+rack+env*0.02+Math.sin(fr*5)*kk*0.004),
-mM(mRZ(rz+env*0.55+Math.sin(fr*3)*kk*0.05),mM(mRX(rx-env*0.62+kk*0.12+(o.pp||0)*0.25),mRY(-0.04+ry+(o.py||0)*0.25-env*0.12))));
+var rpz=(RLC[idx]&&RLC[idx].pose)||[0.015,-0.13,0.02,-0.62,-0.12,0.55];
+vb=mM(mT(off[0]+ox+env*rpz[0],off[1]-oy+env*rpz[1],off[2]+oz+kk*0.07+rack+env*rpz[2]+Math.sin(fr*5)*kk*0.004),
+mM(mRZ(rz+env*rpz[5]+Math.sin(fr*3)*kk*0.05),mM(mRX(rx+env*rpz[3]+kk*0.12+(o.pp||0)*0.25),mRY(-0.04+ry+(o.py||0)*0.25+env*rpz[4]))));
 }
-drawMesh(vm.m,vb);
+drawMesh(vm.m,vb);if(!w.knife)drawVMParts(vm,vb,idx,o.rl===undefined?-1:o.rl);
 if(trcPend&&lastCam&&!w.knife&&o.sm!==undefined){var tm2=mM(vb,mT(vm.mz[0],vm.mz[1],vm.mz[2]-0.01)),tk=Math.tan(lastCam.fov/2)/Math.tan(65*PI/360),tx0=tm2[12]*tk,ty0=tm2[13]*tk,tz0=-tm2[14],TL=lastCam;trcResolveAll(TL.e[0]+TL.r[0]*tx0+TL.u[0]*ty0+TL.f[0]*tz0,TL.e[1]+TL.r[1]*tx0+TL.u[1]*ty0+TL.f[1]*tz0,TL.e[2]+TL.r[2]*tx0+TL.u[2]*ty0+TL.f[2]*tz0);}
 if(o.sm&&lastCam&&!w.knife){var pm=mM(vb,mT(vm.mz[0],vm.mz[1],vm.mz[2]-0.01)),fk=Math.tan(lastCam.fov/2)/Math.tan(65*PI/360),cx0=pm[12]*fk,cy0=pm[13]*fk,cz0=-pm[14],L=lastCam;smokeAdd(L.e[0]+L.r[0]*cx0+L.u[0]*cy0+L.f[0]*cz0,L.e[1]+L.r[1]*cx0+L.u[1]*cy0+L.f[1]*cz0,L.e[2]+L.r[2]*cx0+L.u[2]*cy0+L.f[2]*cz0,L.f[0],L.f[1],L.f[2],w.k);smkReq=false;}
 if(o.flash>0&&!w.knife){

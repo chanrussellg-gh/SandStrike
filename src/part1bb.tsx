@@ -9,14 +9,51 @@ fa.type='bandpass';fb.type='bandpass';fa.frequency.value=560;fb.frequency.value=
 g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(vol,t+0.015);g.gain.setTargetAtTime(0.0001,t+0.03,dur/4.5);
 o.connect(fa);o.connect(fb);fa.connect(ga);fb.connect(gb);ga.connect(g);gb.connect(g);fxOut(g,0.15,pan);o.start(t);o.stop(t+dur*1.8+0.05);
 }
+// key moments of every reload as fractions of the reload time (shared by the animation, the sounds and the noise events)
+var RLK={rifle:{rel:0.17,out:0.26,drop:0.34,grab:0.47,ins:0.65,seat:0.71,rack0:0.81,rack1:0.87},
+smg:{rel:0.17,out:0.26,drop:0.34,grab:0.47,ins:0.65,seat:0.71,rack0:0.81,rack1:0.87},
+pistol:{rel:0.13,drop:0.2,grab:0.36,ins:0.58,seat:0.63,rel2:0.84},
+awm:{rel:0.14,out:0.23,drop:0.31,grab:0.43,ins:0.58,seat:0.63,bolt1:0.74,bolt2:0.83,bolt3:0.89,bolt4:0.94},
+shot:{open:0.16,eject:0.28,grab:0.43,ins1:0.62,ins2:0.67,close:0.84}};
+// noise events of a reload: [fraction, radius]; bots hear them and your radar ring shows them
+var RLEV={rifle:[[0.17,8],[0.26,11],[0.65,14],[0.81,13],[0.87,13]],smg:[[0.17,8],[0.26,11],[0.65,13],[0.81,12],[0.87,12]],pistol:[[0.13,8],[0.58,13],[0.84,12]],awm:[[0.14,8],[0.23,11],[0.58,14],[0.83,13],[0.89,14]],shot:[[0.16,9],[0.28,12],[0.62,10],[0.67,10],[0.84,14]]};
 function fxReload(w,V){
-V=V===undefined?1:V;var rl=w.rl,k=w.k,t1=rl*0.17,t2=rl*0.34,t3=rl*0.6,t4=Math.max(rl*0.78,rl-0.55),t5=rl-0.2,pv=(k===2||k===3)?1.35:(k===5?0.8:1),hv=(k===5)?1.25:1;
-fxClick(t1,1100*pv,0.3*V);fxThump(110*pv,70,0.08,0.2*V,t1+0.02);fxN('bandpass',900*pv,300,0.12,0.12*V,{d:t1+0.03,q:1.5,a:0.01});
-fxN('bandpass',1700*pv,700,0.11,0.1*V,{d:t2,q:1.2,a:0.01});fxThump(95*pv,60,0.1,0.16*V,t2+0.04);fxN('highpass',5000,0,0.05,0.04*V,{d:t2+0.03});
-fxClick(t3,800*pv,0.38*V);fxThump(130*pv,62,0.1*hv,0.4*hv*V,t3);fxMetal(2500*pv,0.07,0.2*V,t3);
-fxN('bandpass',700*pv,1800,0.14,0.14*V,{d:t4+0.02,q:1.4,a:0.02});fxClick(t4,1500*pv,0.35*V);
-fxClick(t5,2100*pv,0.35*V);fxThump(90*pv,60,0.07,0.2*V,t5);fxMetal(3000*pv,0.06,0.12*V,t5+0.005);
-}
+V=V===undefined?1:V;var rl=w.rl,k=w.k,cls=(typeof RLCLS!=='undefined'&&RLCLS[k])||'rifle',K=RLK[cls],pv=(k===2||k===3||k===10)?1.35:(k===5?0.8:(cls==='smg'?1.2:1)),hv=(k===5)?1.25:1,T=function(f){return rl*f;},t;
+function cloth(t0,v){fxN('bandpass',700,1500,0.1,0.07*v*V,{d:t0,q:0.8,a:0.02});fxN('highpass',4200,0,0.04,0.035*v*V,{d:t0+0.04});}
+function fall(t0,v){fxThump(100*pv,52,0.11,0.26*v*V,t0);fxMetal(1900*pv,0.05,0.1*v*V,t0+0.005);fxN('bandpass',1500,500,0.05,0.07*v*V,{d:t0+0.07,q:1.4});}
+if(cls==='pistol'){
+t=T(K.rel);fxClick(t,1900*pv,0.34*V);fxMetal(2600*pv,0.04,0.12*V,t);fxThump(160*pv,90,0.05,0.14*V,t);
+t=T(K.drop);fxN('bandpass',1000*pv,500,0.08,0.1*V,{d:t,q:1.5,a:0.01});fall(t+0.12,0.8);
+cloth(T(K.grab),1);
+t=T(K.ins);fxN('bandpass',900*pv,1500,0.06,0.1*V,{d:t-0.06,q:1.5,a:0.01});fxClick(t,1500*pv,0.4*V);fxThump(150*pv,80,0.08,0.38*V,t);fxMetal(2400*pv,0.07,0.17*V,t+0.005);
+fxClick(T(K.seat),1900*pv,0.2*V);
+t=T(K.rel2);fxClick(t,2200*pv,0.38*V);fxThump(210*pv,90,0.07,0.34*V,t);fxMetal(3100*pv,0.07,0.2*V,t+0.004);fxN('bandpass',1700*pv,800,0.05,0.1*V,{d:t,q:2});
+}else if(cls==='awm'){
+t=T(K.rel);fxClick(t,1000*pv,0.4*V);fxMetal(1900*pv,0.06,0.14*V,t);
+t=T(K.out);fxN('bandpass',800*pv,400,0.13,0.15*V,{d:t,q:1.4,a:0.02});fxClick(t+0.1,900*pv,0.3*V);
+fall(T(K.drop)+0.1,1.1);cloth(T(K.grab),1);
+t=T(K.ins);fxN('bandpass',700*pv,1200,0.07,0.12*V,{d:t-0.07,q:1.5,a:0.01});fxClick(t,800*pv,0.45*V);fxThump(110*pv,60,0.11,0.45*V,t);fxMetal(1700*pv,0.08,0.18*V,t+0.004);fxClick(T(K.seat),1400*pv,0.22*V);
+t=T(K.bolt1)+0.02;fxClick(t,1100,0.36*V);fxMetal(1800,0.06,0.12*V,t);
+t=T(K.bolt2)-0.03;fxN('bandpass',1800,900,0.14,0.16*V,{d:t-0.1,q:3,a:0.02});fxClick(t,1000,0.4*V);fxThump(140,80,0.08,0.36*V,t);fxMetal(1700,0.07,0.15*V,t);
+t=T(K.bolt3);fxN('bandpass',900,1800,0.1,0.14*V,{d:t-0.08,q:3,a:0.02});fxClick(t,1300,0.42*V);fxThump(185,90,0.09,0.42*V,t);fxMetal(2200,0.07,0.17*V,t);
+t=T(K.bolt4);fxClick(t,1500,0.34*V);fxThump(120,70,0.06,0.25*V,t);fxMetal(2600,0.05,0.12*V,t);
+}else if(cls==='shot'){
+t=T(K.open);fxClick(t,1400,0.36*V);fxMetal(2200,0.05,0.12*V,t);
+t=T(K.eject);fxThump(150,70,0.13,0.42*V,t);fxMetal(1500,0.12,0.26*V,t);fxClick(t+0.01,900,0.3*V);
+fxMetal(3300,0.06,0.16*V,t+0.1);fxThump(95,55,0.05,0.12*V,t+0.12);fxMetal(2900,0.06,0.14*V,t+0.19);fxThump(90,55,0.05,0.1*V,t+0.21);
+cloth(T(K.grab),1.1);
+t=T(K.ins1);fxClick(t,1500,0.34*V);fxThump(170,90,0.05,0.2*V,t);fxMetal(2600,0.05,0.12*V,t+0.004);
+t=T(K.ins2);fxClick(t,1650,0.34*V);fxThump(180,90,0.05,0.2*V,t);fxMetal(2800,0.05,0.12*V,t+0.004);
+t=T(K.close);fxN('bandpass',900,1700,0.08,0.12*V,{d:t-0.08,q:1.6,a:0.01});fxClick(t,1200,0.5*V);fxThump(200,70,0.11,0.52*V,t);fxMetal(1800,0.1,0.26*V,t);fxClick(t+0.05,2000,0.28*V);
+}else{ // rifle / smg
+t=T(K.rel);fxClick(t,1500*pv,0.36*V);fxMetal(2400*pv,0.04,0.12*V,t);fxThump(130*pv,70,0.05,0.12*V,t);
+t=T(K.out);fxN('bandpass',900*pv,500,0.12,0.13*V,{d:t,q:1.4,a:0.02});fxClick(t+0.1,1100*pv,0.26*V);
+fall(T(K.drop)+0.14,1);cloth(T(K.grab),1);
+t=T(K.ins);fxN('bandpass',700*pv,1400,0.07,0.1*V,{d:t-0.07,q:1.5,a:0.01});fxClick(t,1200*pv,0.4*V);fxThump(125*pv,70,0.09,0.4*V,t);fxMetal(2200*pv,0.07,0.18*V,t+0.004);
+fxClick(T(K.seat),1800*pv,0.24*V);
+t=T(K.rack0);fxN('bandpass',1700*pv,900,0.12,0.14*V,{d:t-0.04,q:3,a:0.02});fxClick(t,1000*pv,0.38*V);fxThump(140*pv,80,0.07,0.3*V,t);fxMetal(1700*pv,0.06,0.14*V,t);
+t=T(K.rack1);fxClick(t,1300*pv,0.42*V);fxThump(185*pv,90,0.08,0.38*V,t);fxMetal(2200*pv,0.07,0.18*V,t);
+}}
 function fxDebris(n,t0,gap,vol,lo,hi){var i;for(i=0;i<n;i++)fxN('bandpass',rr(lo,hi),rr(300,1200),rr(0.05,0.16),rr(0.1,0.25)*vol*0.6,{d:t0+i*gap+rr(0,gap*0.7),q:1.2,r:0.5});}
 function snd2(type,w,vol){
 var i,r,sv,pp,sk,wn,ls,kn,f0,an,fq;

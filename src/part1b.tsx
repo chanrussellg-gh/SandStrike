@@ -55,7 +55,7 @@ for(var fi=0;fi<4;fi++)Sp(m,X(-0.036),gy+0.01-fi*0.027,gz-0.005,0.006,0.007,0.00
 }
 }
 function lhand(m,x,y,z){
-if(NOHANDS)return;m.hp=[x-0.01,y-0.03,z,x-0.24,y-0.34,z+0.65];
+if(NOHANDS)return;m.hp=[x-0.01,y-0.03,z,x-0.24,y-0.34,z+0.65];m.hv=[x,y,z];
 Lc(m,[x-0.01,y-0.04,z+0.07],[x-0.01,y-0.04,z-0.02],[[0,0.032,0.022,2.8],[0.5,0.042,0.026,3],[1,0.036,0.022,2.8]],SK,0.2);
 for(var i=0;i<4;i++){var zz=z-0.045+i*0.03;chain(m,[[x-0.03,y-0.047,zz],[x+0.01,y-0.052,zz],[x+0.042,y-0.025,zz],[x+0.046,y+0.01,zz]],0.0125,SK);}
 chain(m,[[x-0.035,y-0.04,z+0.05],[x-0.045,y-0.01,z+0.02],[x-0.04,y+0.02,z-0.02]],0.0145,SK);
@@ -169,7 +169,7 @@ var si;
 Cy(m,[-0.02,-0.03,-0.5],[-0.032,-0.1,-0.82],0.007,0.007,0x9aa3ad,6);Cy(m,[0.02,-0.03,-0.5],[0.032,-0.1,-0.82],0.007,0.007,0x9aa3ad,6);B(m,-0.04,-0.105,-0.835,0.04,-0.09,-0.8,0x1a1b1e);
 B(m,-0.023,-0.012,-1.12,-0.0215,0.012,-1.06,0x050506);B(m,0.0215,-0.012,-1.12,0.023,0.012,-1.06,0x050506);B(m,-0.012,0.0215,-1.12,0.012,0.023,-1.06,0x050506);
 for(si=0;si<5;si++)B(m,-0.027,0.0455,-0.25+si*0.045,0.027,0.05,-0.235+si*0.045,0x2a2d33);
-B(m.mg||m,-0.016,-0.125,-0.22,0.016,-0.045,-0.11,0x15171a);B(m.ch||m,-0.02,-0.01,-0.0,0.02,0.05,0.098,0x24262b);
+B(m.mg||m,-0.016,-0.125,-0.22,0.016,-0.045,-0.11,0x15171a);B(m.bb||m,-0.02,-0.01,-0.0,0.02,0.05,0.098,0x24262b);
 Cy(m,[0,0.092,0.039],[0,0.092,0.046],0.0205,0.0205,0x0a0a0c,12);Cy(m,[0,0.092,-0.18],[0,0.092,-0.17],0.0275,0.0275,0x2a2d33,12);Cy(m,[0,0.092,-0.28],[0,0.092,-0.27],0.0275,0.0275,0x2a2d33,12);
 B(m,-0.006,0.116,-0.19,0.006,0.119,-0.18,0xd8d8d8);B(m,-0.001,0.095,-0.4035,0.001,0.1,-0.4025,0xff3b2e,1);
 B(m,-0.0265,-0.06,0.2,0.0265,-0.03,0.26,0x2d3a2b);
@@ -226,7 +226,7 @@ wStip(m,0.0242,-0.1,-0.04,0.03,0.07,1,0x2a1c10,3);
 for(i=0;i<4;i++)B(m,-0.0345,-0.026,0.18+i*0.05,0.0345,-0.02,0.19+i*0.05,0x2a1a0c);
 }else if(id===1){ // modern rifle: rail slots, M-LOK cutouts, stippled grip, charging handle
 for(i=0;i<5;i++){B(m,-0.0278,0.012+i*0.01,-0.06,-0.0272,0.016+i*0.01,-0.02,0x15171a);}
-wStip(m,0.0178,-0.18,-0.05,-0.115,-0.06,1,0x0d0e10,4);wStip(m,-0.0178,-0.18,-0.05,-0.115,-0.06,-1,0x0d0e10,4);
+wStip(m.mg||m,0.0178,-0.18,-0.05,-0.115,-0.06,1,0x0d0e10,4);wStip(m.mg||m,-0.0178,-0.18,-0.05,-0.115,-0.06,-1,0x0d0e10,4);
 wEdge(m,-0.027,0.027,0.0505,-0.2,0.1,0x5c6067);for(i=0;i<3;i++)wRiv(m,0.0272,0.01+i*0.012,-0.16,1,0x6c7178);
 B(m.ch||m,-0.016,0.072,0.0,0.016,0.092,0.045,0x1a1c20);B(m,-0.02,-0.006,-0.9,0.02,0.012,-0.88,0x2a2c31);
 wMag(m.mg||m,0,[0,-0.05,-0.09],[0,-0.2,-0.12],0.0155,0x1d1f23,0x0e0f11);
@@ -389,16 +389,16 @@ pistolHands(m);return [0,0.026,-0.3555];
 var MK=[mkRifleA,mkRifleB,mkPistolA,mkPistolB,mkKnife,mkSniper,mkN0,mkN1,mkN2,mkN3,mkNH,mkMP7,mkBeretta,mkMP9,mkFamas,mkDeagle].map(function(f,i){return mkW(f,i);}),VMS=[];
 var VOFF=[[0.205,-0.2,-0.38],[0.205,-0.2,-0.38],[0.095,-0.17,-0.4],[0.095,-0.17,-0.4],[0.205,-0.25,-0.36],[0.205,-0.2,-0.38],[0.2,-0.19,-0.5],[0.2,-0.19,-0.5],[0.2,-0.19,-0.5],[0.2,-0.19,-0.5],[0.2,-0.19,-0.5],[0.2,-0.19,-0.42],[0.205,-0.2,-0.38],[0.2,-0.19,-0.42],[0.205,-0.2,-0.38],[0.095,-0.17,-0.4]];
 function vsh(c,f){var q=rgb(c);return [Math.min(1,q[0]*f),Math.min(1,q[1]*f),Math.min(1,q[2]*f)];}
-function buildVMS(team){var jk=team===0?0x8c6a3a:0x2f5fa8,out=[],gq0=GQ;SL=jk;CF1=vsh(jk,0.55);CF2=vsh(jk,0.85);GQ=2;try{var vpal=woodPal().concat([pe(0xf0d2bd,0.2,1),pe(SK,0.2),pe(jk,0.1)]);MK.forEach(function(f,idx){var m=[],o={mz:null,off:VOFF[idx]};m.mg=[];m.lh=[];m.ch=[];m.br=[];m.rh=[];o.mz=f(m);tagMat(m,vpal);
-['mg','lh','ch','br','rh'].forEach(function(g){var a=m[g];if(a.length){tagMat(a,vpal);o[g]=upload(a);if(g==='lh'||g==='rh')o[g+'S']=skinInit(a);}});
+function buildVMS(team){var jk=team===0?0x8c6a3a:0x2f5fa8,out=[],gq0=GQ;SL=jk;CF1=vsh(jk,0.55);CF2=vsh(jk,0.85);GQ=2;try{var vpal=woodPal().concat([pe(0xf0d2bd,0.2,1),pe(SK,0.2),pe(jk,0.1)]);MK.forEach(function(f,idx){var m=[],o={mz:null,off:VOFF[idx]};m.mg=[];m.lh=[];m.ch=[];m.br=[];m.rh=[];m.bb=[];o.mz=f(m);tagMat(m,vpal);
+['mg','lh','ch','br','rh','bb'].forEach(function(g){var a=m[g];if(a.length){tagMat(a,vpal);o[g]=upload(a);if(g==='lh'||g==='rh')o[g+'S']=skinInit(a);}});
 o.m=upload(m);out.push(o);});
 var sm=[];Cy(sm,[0,0,-0.03],[0,0,0.032],0.0105,0.0105,0xb8352b,10);Cy(sm,[0,0,0.032],[0,0,0.046],0.0113,0.0113,0xd9a834,10);tagMat(sm,vpal);out.shell=upload(sm);}finally{GQ=gq0;}return out;}
 // ---- reload animation support: the left/right hand + arm meshes are skinned on the CPU: the palm end moves by the full offset, the far (shoulder) end stays pinned, so an arm never detaches or gets cut off when the hand reaches somewhere
-function skinInit(a){var n=a.length/10,hp=a.hp||[0,0,0,0,-0.3,0.6],ax=hp[3]-hp[0],ay=hp[4]-hp[1],az=hp[5]-hp[2],L2=ax*ax+ay*ay+az*az,w=new Float32Array(n),i,t,u;
-for(i=0;i<n;i++){t=((a[i*10]-hp[0])*ax+(a[i*10+1]-hp[1])*ay+(a[i*10+2]-hp[2])*az)/L2;t=t<0?0:(t>1?1:t);u=(t-0.1)/0.8;u=u<0?0:(u>1?1:u);w[i]=1-u*u*(3-2*u);}
-return {base:new Float32Array(a),cur:new Float32Array(a),w:w,n:n,dx:0,dy:0,dz:0};}
-function skinSet(mesh,S,dx,dy,dz){if(S.dx===dx&&S.dy===dy&&S.dz===dz)return;S.dx=dx;S.dy=dy;S.dz=dz;var b=S.base,c=S.cur,w=S.w,n=S.n,i,k;
-for(i=0;i<n;i++){k=i*10;c[k]=b[k]+w[i]*dx;c[k+1]=b[k+1]+w[i]*dy;c[k+2]=b[k+2]+w[i]*dz;}
+function skinInit(a){var n=a.length/10,hp=a.hp||[0,0,0,0,-0.3,0.6],ax=hp[3]-hp[0],ay=hp[4]-hp[1],az=hp[5]-hp[2],L2=ax*ax+ay*ay+az*az,w=new Float32Array(n),wr=new Float32Array(n),i,t,u;
+for(i=0;i<n;i++){t=((a[i*10]-hp[0])*ax+(a[i*10+1]-hp[1])*ay+(a[i*10+2]-hp[2])*az)/L2;t=t<0?0:(t>1?1:t);u=(t-0.1)/0.8;u=u<0?0:(u>1?1:u);w[i]=1-u*u*(3-2*u);u=(t-0.05)/0.2;u=u<0?0:(u>1?1:u);wr[i]=1-u*u*(3-2*u);}
+return {base:new Float32Array(a),cur:new Float32Array(a),w:w,wr:wr,n:n,dx:0,dy:0,dz:0,rz:0,pv:a.hv||[hp[0],hp[1],hp[2]]};}
+function skinSet(mesh,S,dx,dy,dz,rz){rz=rz||0;if(S.dx===dx&&S.dy===dy&&S.dz===dz&&S.rz===rz)return;S.dx=dx;S.dy=dy;S.dz=dz;S.rz=rz;var b=S.base,c=S.cur,w=S.w,wr=S.wr,n=S.n,i,k,cs=Math.cos(rz),sn=Math.sin(rz),px=S.pv[0],py=S.pv[1],x,y;
+for(i=0;i<n;i++){k=i*10;x=b[k]-px;y=b[k+1]-py;c[k]=b[k]+wr[i]*((cs*x-sn*y)-x)+w[i]*dx;c[k+1]=b[k+1]+wr[i]*((sn*x+cs*y)-y)+w[i]*dy;c[k+2]=b[k+2]+w[i]*dz;}
 gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,c);}
 var VMT=[buildVMS(0),buildVMS(1)];VMS=VMT[0];
 var flashMesh=(function(){

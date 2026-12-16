@@ -140,9 +140,9 @@ var RLC={
 6:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.23],G:[0,-0.14,0.08],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
 8:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.27],G:[0,-0.14,0.08],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
 9:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.36],G:[0,-0.16,0.175],pd:[0,-0.17,0.03],P:[-0.13,-0.33,0.0],S:[-0.05,0.015,-0.31],mc:[0,-0.12,0.17],chd:0},
-2:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
-3:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
-10:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+2:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.36,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+3:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.36,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+10:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.36,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
 7:{pose:[-0.03,0.06,0.05,0.12,0,-0.5],H:[0,-0.05,-0.47],hinge:[0,-0.045,-0.21],P:[-0.13,-0.3,-0.25],BR:[-0.035,-0.03,-0.27],ang:0.72}
 };
 var RP={lr:0,lx:0,ly:0,lz:0,rx:0,ry:0,rz:0,mo:null,mn:null,ch:null,br:null,sh:0,shA:null,shB:null,slap:0,gun:0},rlV=[0,0,0],rlW=[0,0,0];
@@ -155,7 +155,7 @@ function rlAdd(a,b,s){return [a[0]+b[0]*(s===undefined?1:s),a[1]+b[1]*(s===undef
 // a shell drops from above to a point just behind the chamber mouth, then slides in along the barrel axis
 function rlDrop(A,B,F,t,o){var t1=rss(t/0.03),t2=rss((t-0.03)/0.03),i;for(i=0;i<3;i++)o[i]=A[i]+(B[i]-A[i])*t1+(F[i]-B[i])*t2;}
 function rlPiv(c,px,py,pz,rx,rz){return mM(mT(c[0]+px,c[1]+py,c[2]+pz),mM(mRX(rx),mM(mRZ(rz),mT(-c[0],-c[1],-c[2]))));}
-function rlKeys(c,cls,K){var H=c.H,G=c.G,P=c.P,S=c.S,pd=c.pd||[0,0,0],Gp=rlAdd(G,pd),Wb=cls==='pistol'?rlAdd(G,[-0.01,-0.13,0.01]):rlAdd(G,pd,0.85),Sp=S?rlAdd(S,[0.012,0,0]):S;
+function rlKeys(c,cls,K){var H=c.H,G=c.G,P=c.P,S=c.S,pd=c.pd||[0,0,0],Gp=rlAdd(G,pd),Wb=cls==='pistol'?rlAdd(G,[-0.01,-0.22,0.01]):rlAdd(G,pd,0.85),Sp=S?rlAdd(S,[0.012,0,0]):S;
 if(cls==='pistol')return [[0,H],[K.rel,H],[K.drop+0.04,P],[K.grab+0.02,P],[K.ins-0.1,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[K.rel2-0.06,H],[K.rel2-0.03,S],[K.rel2,Sp],[K.rel2+0.03,S],[0.96,H],[1,H]];
 if(cls==='awm')return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.07,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[1,H]];
 return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.06,Wb],[K.ins,G],[K.seat,G],[K.rack0-0.04,S],[K.rack0,S],[K.rack0+0.03,Sp],[K.rack1,S],[0.96,H],[1,H]];}
@@ -245,7 +245,7 @@ spin=0.5*ie*Math.sin(s3*PI*2);ix+=-0.08*ie;iy+=0.05*ie;iz+=0.08*ie;irx+=0.18*ie;
 vb=mM(mT(0.2+ox-sw2*0.16+ks*0.1+ix,-0.19-kb-ks*0.4-sw2*0.02+iy,-0.52-sw2*0.05+kz+ks*0.04+iz),mM(mRZ(rz-q*0.35+ks*0.25+irz),mM(mRY(0.2+sw2*0.85+ry-q*0.28),mM(mRX(-1.3+sw2*0.2+rx+q*1.05+ks*0.2+irx),mRY(spin)))));
 }else{
 var rl=o.rl,env=0,rack=0;
-if(rl>=0){var reu=(RLC[idx]&&RLC[idx].eu)||1,a1=Math.min(1,rl/0.26),a2=Math.min(1,(reu-rl)/(reu<1?0.2:0.22));a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=0;}
+if(rl>=0){var reu=(RLC[idx]&&RLC[idx].eu)||1,a1=Math.min(1,rl/0.26),a2=Math.max(0,Math.min(1,(reu-rl)/(reu<1?0.2:0.22)));a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=0;}
 var kk=o.kick||0,fr=o.fr||0;
 var rpz=(RLC[idx]&&RLC[idx].pose)||[0.015,-0.13,0.02,-0.62,-0.12,0.55];
 vb=mM(mT(off[0]+ox+env*rpz[0],off[1]-oy+env*rpz[1],off[2]+oz+kk*0.07+rack+env*rpz[2]+Math.sin(fr*5)*kk*0.004),

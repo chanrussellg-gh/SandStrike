@@ -255,7 +255,6 @@ Cy(m.br||m,[0,-0.03,-0.2],[0,-0.03,-0.97],0.0085,0.0085,0x2a2c31,10);for(i=0;i<7
 wGrain(m,-0.0272,0.0272,-0.05,0.036,0.34,0.44,5,0x4a2a12);for(i=0;i<3;i++)wRiv(m,0.0262,0.02,-0.12+i*0.025,1,0xb9bec6);
 }else if(id===14){ // bullpup: carry-handle vents, grip texture, rail, cheek rest ribs
 for(i=0;i<6;i++)B(m,-0.0215,0.093+(i&1)*0.002,-0.28+i*0.07,0.0215,0.1,-0.26+i*0.07,0x20231e);
-wStip(m,0.0232,-0.1,-0.04,0.03,0.07,1,0x14150f,4);wStip(m,-0.0232,-0.1,-0.04,0.03,0.07,-1,0x14150f,4);
 for(i=0;i<5;i++)B(m,0.0301,-0.04,-0.45+i*0.04,0.0312,0.04,-0.43+i*0.04,0x0c0d0a);// FAMAS extra detail: edge-lit top plate with panel seams and cooling ribs, carry handle groove/serrations/end caps, hooded front sight and winged rear sight, side panel seams, screws, ejection port frame, slotted flash hider with rings, ribbed magazine and butt pad, selector lever
 B(m,-0.0272,0.0584,-0.342,0.0272,0.0592,-0.338,D);B(m,-0.0272,0.0584,0.098,0.0272,0.0592,0.102,D);
 for(i=0;i<3;i++)B(m,-0.0272,0.0594,-0.47+i*0.04,0.0272,0.0608,-0.456+i*0.04,0x1e201c);

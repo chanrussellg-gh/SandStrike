@@ -143,8 +143,8 @@ var cpp=Math.cos(p),d=[Math.sin(a)*cpp,Math.sin(p),-Math.cos(a)*cpp],o=[px,eyeY(
 o[0]+=Math.cos(yaw)*0.5*leanA;o[2]+=Math.sin(yaw)*0.5*leanA;castShot(ME,o,d,dmg,pen||0);
 }
 var bsLeft=0;
-var rlEvI=0,rlEj=false;
-function startReload(){var w=WP[cur];if(!pAlive||gHold||w.knife||reloading||w.ammo>=w.mag||w.res<=0)return;bsLeft=0;reloading=true;rescopeT=0;reloadT=0;rlEvI=0;rlEj=false;scoped=false;snd('reload',w);if(MP)netSend({t:'rl',wk:cur});}
+var rlEvI=0,rlEj=false,boltT=-1,boltD=1,boltE=0;
+function startReload(){var w=WP[cur];if(!pAlive||gHold||w.knife||reloading||w.ammo>=w.mag||w.res<=0)return;bsLeft=0;reloading=true;boltT=-1;rescopeT=0;reloadT=0;rlEvI=0;rlEj=false;scoped=false;snd('reload',w);if(MP)netSend({t:'rl',wk:cur});}
 // ---- crosshair firing / movement error: the gap grows by the same spread the gun really has (movement) and by the recoil kick plus the shot's own spread (firing)
 var xhEx=0,xhAng=0,xhShotAcc=0,xhShotT=9,xhLastT=0,xhShotN=0,xhSeenN=0,xhFe=0,xhHold=0,xhPP0=0,xhPY0=0;
 function xhMoveSpread(w){var air=!onGround,running=pSpd>0.9&&!pCr&&!pWalk,walking=pWalk&&pSpd>0.5,mov=pSpd>0.9;
@@ -187,7 +187,7 @@ ya+=(Math.random()*2-1)*sp;pa+=(Math.random()*2-1)*sp;
 pa=Math.max(-1.55,Math.min(1.55,pa));
 if(w.pel){FALL=w.fall;pelSnd=false;pelMode=true;for(var pi=0;pi<w.pel;pi++){var pr=Math.sqrt(Math.random())*0.064616,pth=Math.random()*6.2832;hitscan(ya+Math.cos(pth)*pr,Math.max(-1.55,Math.min(1.55,pa+Math.sin(pth)*pr)),w.dmg,0);}pelMode=false;FALL=null;}
 else{FALL=w.fall||null;hitscan(ya,pa,w.dmg,w.pen||0);FALL=null;}
-if(w.scope){snd('bolt');scopeLock=1.0;if(scoped){scoped=false;rescopeT=1.0;}}if(w.ammo<=0&&w.res>0)startReload();
+if(w.scope){snd('bolt',w);boltT=0;boltE=0;boltD=w.dl||1.5;scopeLock=boltD;if(scoped){scoped=false;rescopeT=boltD;}}if(w.ammo<=0&&w.res>0)startReload();
 }
 var rmbDown=false;
 function knifeAlt(){
@@ -207,7 +207,7 @@ if(best){if(phase!=='end'){hit=0.2;hitHead=false;snd('stab');selfPing(10,'knife'
 if(back)stabDmg=swingK?100:50;damage(best,stabDmg,ME);}
 else if(wd<2.2)snd('thud');
 }
-function switchTo(n){if(gAnim>=0)return;if(gHold){gHold=false;gReq=0;switchT=0;}if(n===cur)return;bsLeft=0;WP[cur].rdy=gt+cd;cur=n;lastIn[WP[n].s]=n;reloading=false;scoped=false;rescopeT=0;scopeLock=0;switchT=0;cd=Math.max(0.25,(WP[n].rdy||0)-gt);swingT=1;stabT=0;snd('switch',WP[n]);selfPing(6,'sw');}
+function switchTo(n){if(gAnim>=0)return;if(gHold){gHold=false;gReq=0;switchT=0;}if(n===cur)return;bsLeft=0;WP[cur].rdy=gt+cd;cur=n;lastIn[WP[n].s]=n;reloading=false;boltT=-1;scoped=false;rescopeT=0;scopeLock=0;switchT=0;cd=Math.max(0.25,(WP[n].rdy||0)-gt);swingT=1;stabT=0;snd('switch',WP[n]);selfPing(6,'sw');}
 function selectSlot(n){
 if(n===1&&!ME.pri.length)return;
 if(!pAlive)return;
@@ -356,6 +356,7 @@ if(!scoped&&scopeA<0.01)scopeA=0;
 var lm=lmAt(px,pz);vmS+=(lm[0]-vmS)*Math.min(1,dt*6);vmA+=(lm[1]-vmA)*Math.min(1,dt*6);
 if(!pAlive){busy=false;scoped=false;pNoise=0;pSil=false;pWalk=false;pSpd=0;leanA=0;pvx=0;pvz=0;return;}
 if(stabT>0){stabT-=dt;if(stabT<=0)doStab();}
+if(boltT>=0){boltT+=dt;if(boltE<1&&boltT>=0.38*boltD){boltE=1;noise(px,pz,12,ME);selfPing(12,'reload');}if(boltE<2&&boltT>=0.66*boltD){boltE=2;noise(px,pz,12,ME);selfPing(12,'reload');}if(boltT>=boltD||!pAlive||reloading||gHold)boltT=-1;}
 if(reloading){reloadT+=dt;var rlc=RLCLS[w.k],rle=RLEV[rlc],rlu=reloadT/w.rl;if(rle)while(rlEvI<rle.length&&rlu>=rle[rlEvI][0]){noise(px,pz,rle[rlEvI][1],ME);selfPing(rle[rlEvI][1],'reload');rlEvI++;}
 if(rlc==='shot'&&!rlEj&&rlu>=RLK.shot.eject){rlEj=true;shellMe(w);shellMe(w);}
 if(reloadT>=w.rl){reloading=false;var nd=w.mag-w.ammo,tk=Math.min(nd,w.res);w.ammo+=tk;w.res-=tk;}}

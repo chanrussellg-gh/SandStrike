@@ -136,14 +136,14 @@ var RLCLS=['rifle','rifle','pistol','pistol','','awm','smg','shot','smg','rifle'
 var RLC={
 0:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.38],G:[0,-0.13,-0.145],pd:[0,-0.15,-0.08],P:[-0.13,-0.3,-0.22],S:[-0.048,0.012,-0.07],mc:[0,-0.13,-0.14],chd:0.07},
 1:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.35],G:[0,-0.12,-0.1],pd:[0,-0.16,-0.02],P:[-0.13,-0.3,-0.2],S:[-0.048,0.0,-0.1],mc:[0,-0.12,-0.1],chd:0},
-5:{eu:0.7,pose:[-0.03,0.07,0.06,0.08,0,-0.45],H:[0,-0.005,-0.4],G:[0,-0.085,-0.14],pd:[0,-0.17,0],P:[-0.13,-0.3,-0.22],S:[-0.048,0.0,-0.1],mc:[0,-0.08,-0.14],R0:[0.02,-0.075,0.055],knob:[0.083,-0.006,0.013]},
+5:{eu:0.8,pose:[0.0,0.03,0.02,0.05,0,-0.3],H:[0,-0.005,-0.4],G:[0,-0.085,-0.14],pd:[0,-0.17,0],P:[-0.13,-0.3,-0.22],S:[-0.048,0.0,-0.1],mc:[0,-0.08,-0.14],R0:[0.02,-0.075,0.055],knob:[0.083,-0.006,0.013]},
 6:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.23],G:[0,-0.14,0.08],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
 8:{pose:[-0.03,0.07,0.05,0.1,0,-0.45],H:[0,0,-0.27],G:[0,-0.14,0.08],pd:[0,-0.15,0.02],P:[-0.13,-0.3,-0.05],S:[-0.048,0.005,-0.06],mc:[0,-0.09,0.05],chd:0},
 9:{pose:[-0.03,0.075,0.06,0.1,0,-0.5],H:[0,0,-0.36],G:[0,-0.16,0.175],pd:[0,-0.17,0.03],P:[-0.13,-0.33,0.0],S:[-0.05,0.015,-0.31],mc:[0,-0.12,0.17],chd:0},
-2:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.17,-0.1,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
-3:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.17,-0.1,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
-10:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.17,-0.1,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
-7:{pose:[-0.03,0.06,0.05,0.12,0,-0.5],H:[0,-0.05,-0.47],hinge:[0,-0.045,-0.21],P:[-0.13,-0.3,-0.25],BR:[-0.035,-0.03,-0.27],ang:0.5}
+2:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+3:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+10:{pose:[0.03,0.055,0.02,0.15,0,-0.35],H:[-0.034,-0.095,0.055],G:[-0.012,-0.14,0.06],P:[-0.1,-0.21,0.07],S:[-0.04,0.0,-0.01],mc:[0,-0.08,0.04]},
+7:{pose:[-0.03,0.06,0.05,0.12,0,-0.5],H:[0,-0.05,-0.47],hinge:[0,-0.045,-0.21],P:[-0.13,-0.3,-0.25],BR:[-0.035,-0.03,-0.27],ang:0.72}
 };
 var RP={lr:0,lx:0,ly:0,lz:0,rx:0,ry:0,rz:0,mo:null,mn:null,ch:null,br:null,sh:0,shA:null,shB:null,slap:0,gun:0},rlV=[0,0,0],rlW=[0,0,0];
 function rss(t){t=t<0?0:(t>1?1:t);return t*t*(3-2*t);}
@@ -152,8 +152,10 @@ if(u<=k[0][0]){o[0]=k[0][1][0];o[1]=k[0][1][1];o[2]=k[0][1][2];return;}
 for(i=1;i<n;i++){if(u<=k[i][0]){a=k[i-1];b=k[i];t=rss((u-a[0])/((b[0]-a[0])||1));o[0]=a[1][0]+(b[1][0]-a[1][0])*t;o[1]=a[1][1]+(b[1][1]-a[1][1])*t;o[2]=a[1][2]+(b[1][2]-a[1][2])*t;return;}}
 b=k[n-1][1];o[0]=b[0];o[1]=b[1];o[2]=b[2];}
 function rlAdd(a,b,s){return [a[0]+b[0]*(s===undefined?1:s),a[1]+b[1]*(s===undefined?1:s),a[2]+b[2]*(s===undefined?1:s)];}
+// a shell drops from above to a point just behind the chamber mouth, then slides in along the barrel axis
+function rlDrop(A,B,F,t,o){var t1=rss(t/0.03),t2=rss((t-0.03)/0.03),i;for(i=0;i<3;i++)o[i]=A[i]+(B[i]-A[i])*t1+(F[i]-B[i])*t2;}
 function rlPiv(c,px,py,pz,rx,rz){return mM(mT(c[0]+px,c[1]+py,c[2]+pz),mM(mRX(rx),mM(mRZ(rz),mT(-c[0],-c[1],-c[2]))));}
-function rlKeys(c,cls,K){var H=c.H,G=c.G,P=c.P,S=c.S,pd=c.pd||[0,0,0],Gp=rlAdd(G,pd),Wb=cls==='pistol'?rlAdd(G,[-0.01,-0.09,0.01]):rlAdd(G,pd,0.85),Sp=S?rlAdd(S,[0.012,0,0]):S;
+function rlKeys(c,cls,K){var H=c.H,G=c.G,P=c.P,S=c.S,pd=c.pd||[0,0,0],Gp=rlAdd(G,pd),Wb=cls==='pistol'?rlAdd(G,[-0.01,-0.13,0.01]):rlAdd(G,pd,0.85),Sp=S?rlAdd(S,[0.012,0,0]):S;
 if(cls==='pistol')return [[0,H],[K.rel,H],[K.drop+0.04,P],[K.grab+0.02,P],[K.ins-0.1,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[K.rel2-0.06,H],[K.rel2-0.03,S],[K.rel2,Sp],[K.rel2+0.03,S],[0.96,H],[1,H]];
 if(cls==='awm')return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.07,Wb],[K.ins,G],[K.seat,G],[K.seat+0.08,H],[1,H]];
 return [[0,H],[K.rel-0.04,G],[K.out-0.05,G],[K.drop-0.04,Gp],[K.drop,Gp],[K.grab-0.03,P],[K.grab+0.02,P],[K.ins-0.06,Wb],[K.ins,G],[K.seat,G],[K.rack0-0.04,S],[K.rack0,S],[K.rack0+0.03,Sp],[K.rack1,S],[0.96,H],[1,H]];}
@@ -162,20 +164,25 @@ var c=RLC[idx],cls=RLCLS[idx],K=RLK[cls],P=RP,Ph=rlV,i,t,mo=null,mn=null,pull,dt
 P.mo=null;P.mn=null;P.ch=null;P.bb=null;P.br=null;P.sh=0;P.slap=0;P.rx=0;P.ry=0;P.rz=0;P.lr=0;
 if(!c||!K){P.lx=0;P.ly=0;P.lz=0;return P;}
 if(cls==='shot'){
-var th=c.ang*(rss((u-K.open+0.06)/0.1)-rss((u-K.close+0.04)/0.1)),hg=c.hinge,Hr,hp=[0,0,0];
+var th=c.ang*(rss((u-K.open+0.06)/0.1)-rss((u-K.close+0.04)/0.1)),hg=c.hinge,hp=[0,0,0],A=c.ang,o1=[0.007,0.004,0],o2=[-0.007,0.004,0],pt,Hr;
 function rotp(p,a){var y=p[1]-hg[1],z=p[2]-hg[2],cs=Math.cos(-a),sn=Math.sin(-a);return [p[0],hg[1]+y*cs-z*sn,hg[2]+y*sn+z*cs];}
-Hr=rotp(c.H,c.ang);
-if(!c.kl)c.kl=[[0,c.H],[K.eject+0.02,Hr],[K.grab-0.05,Hr],[K.grab,c.P],[K.grab+0.04,c.P],[K.ins1-0.03,c.BR],[K.ins2+0.02,c.BR],[K.close-0.06,Hr],[K.close-0.04,Hr]];
+Hr=rotp(c.H,A);
+if(!c.pt){var m1=rotp([0,-0.012,-0.2],A),m2=rotp([0,0.022,-0.2],A),q=rotp([0,hg[1],hg[2]-1],A),fw=[0,q[1]-hg[1],q[2]-hg[2]];
+// shells go in from above, behind the chamber mouths: first the lower barrel, then the upper one, following the barrel axis at the end
+c.pt={A1:[m1[0],m1[1]+0.085,m1[2]+0.015],B1:[m1[0]-fw[0]*0.02,m1[1]-fw[1]*0.02,m1[2]-fw[2]*0.02],F1:[m1[0]+fw[0]*0.046,m1[1]+fw[1]*0.046,m1[2]+fw[2]*0.046],A2:[m2[0],m2[1]+0.085,m2[2]+0.015],B2:[m2[0]-fw[0]*0.02,m2[1]-fw[1]*0.02,m2[2]-fw[2]*0.02],F2:[m2[0]+fw[0]*0.046,m2[1]+fw[1]*0.046,m2[2]+fw[2]*0.046]};
+c.kl=[[0,c.H],[K.eject+0.02,Hr],[K.grab-0.05,Hr],[K.grab,c.P],[K.grab+0.04,c.P],[K.ins1-0.06,rlAdd(c.pt.A1,o1,-1)],[K.ins1+0.03,rlAdd(c.pt.A1,o1,-1)],[K.ins2-0.04,rlAdd(c.pt.A2,o2,-1)],[K.ins2+0.03,rlAdd(c.pt.A2,o2,-1)],[K.close-0.06,Hr],[K.close-0.04,Hr]];}
+pt=c.pt;
 if(u<K.eject+0.02||u>K.close-0.04)hp=rotp(c.H,th);else rlPath(c.kl,u,hp);
 P.lx=hp[0]-c.H[0];P.ly=hp[1]-c.H[1];P.lz=hp[2]-c.H[2];
 P.br=th>0.0005?rlPiv(hg,0,0,0,-th,0):null;
-P.sh=(u>=K.grab+0.03&&u<K.ins1+0.1)?1:0;
-if(P.sh){if(!P.shA)P.shA=[0,0,0];if(!P.shB)P.shB=[0,0,0];
- t=rss((u-K.ins1+0.05)/0.07);
- var bA=rotp([0,0.022,-0.2],th),bB=rotp([0,-0.012,-0.2],th);
- P.shA[0]=hp[0]-0.007*(1-t)+(bA[0]-hp[0]+0.007)*t;P.shA[1]=hp[1]+0.004*(1-t)+(bA[1]-hp[1]-0.004)*t;P.shA[2]=hp[2]+(bA[2]-hp[2])*t;
- P.shB[0]=hp[0]+0.007*(1-t)+(bB[0]-hp[0]-0.007)*t;P.shB[1]=hp[1]+0.004*(1-t)+(bB[1]-hp[1]-0.004)*t;P.shB[2]=hp[2]+(bB[2]-hp[2])*t;
- if(u>K.ins2+0.03)P.sh=0;}
+if(!P.shA)P.shA=[0,0,0,0];if(!P.shB)P.shB=[0,0,0,0];
+P.sh=0;
+if(u>=K.grab+0.02&&u<K.ins1+0.035){P.sh|=1;t=0;
+ if(u<K.ins1-0.03){P.shA[0]=hp[0]+o1[0];P.shA[1]=hp[1]+o1[1];P.shA[2]=hp[2]+o1[2];}else rlDrop(pt.A1,pt.B1,pt.F1,u-(K.ins1-0.03),P.shA);
+ P.shA[3]=rss((u-K.ins1+0.08)/0.05);}
+if(u>=K.grab+0.02&&u<K.ins2+0.035){P.sh|=2;t=0;
+ if(u<K.ins2-0.03){P.shB[0]=hp[0]+o2[0];P.shB[1]=hp[1]+o2[1];P.shB[2]=hp[2]+o2[2];}else rlDrop(pt.A2,pt.B2,pt.F2,u-(K.ins2-0.03),P.shB);
+ P.shB[3]=rss((u-K.ins2+0.08)/0.05);}
 return P;}
 if(!c.kl)c.kl=rlKeys(c,cls,K);
 rlPath(c.kl,u,Ph);P.lx=Ph[0]-c.H[0];P.ly=Ph[1]-c.H[1];P.lz=Ph[2]-c.H[2];
@@ -203,8 +210,12 @@ if(cls==='awm'){
 }else if(cls==='rifle'&&c.chd){
  t=rss((u-K.rack0+0.01)/0.025)-rss((u-K.rack1-0.01)/0.03);P.ch=t>0.001?mT(0,0,c.chd*t):null;}
 return P;}
-function drawVMParts(vm,vb,idx,u){
-var P=u>=0?rlPose(idx,u):null,M;
+function rlBolt(idx,u){var c=RLC[idx],P=RP,kn=c.knob,Dk=[kn[0]-c.R0[0],kn[1]-c.R0[1],kn[2]-c.R0[2]],back=rss((u-0.28)/0.1)-rss((u-0.56)/0.1),Rk=[[0,[0,0,0]],[0.1,[0,0,0]],[0.24,Dk],[0.68,Dk],[0.8,[0,0,0]],[1,[0,0,0]]];
+P.mo=mT(0,0,0);P.mn=null;P.br=null;P.sh=0;P.slap=0;P.lx=0;P.ly=0;P.lz=0;P.lr=0;if(back<0)back=0;
+rlPath(Rk,u,rlW);P.rx=rlW[0];P.ry=rlW[1];P.rz=rlW[2]+0.11*back;P.ch=back>0.001?mT(0,0,0.11*back):null;P.bb=P.ch;return P;}
+// bolt-action rifles cycle the bolt after every shot: the cycle lasts exactly as long as the fire delay / scope lock
+function drawVMParts(vm,vb,idx,u,bl){
+var P=u>=0?rlPose(idx,u):((idx===5&&bl>=0)?rlBolt(idx,bl):null),M;
 if(vm.lh){if(P)skinSet(vm.lh,vm.lhS,P.lx,P.ly,P.lz,P.lr);else skinSet(vm.lh,vm.lhS,0,0,0,0);drawMesh(vm.lh,vb);}
 if(vm.rh){if(P)skinSet(vm.rh,vm.rhS,P.rx,P.ry,P.rz);else skinSet(vm.rh,vm.rhS,0,0,0);drawMesh(vm.rh,vb);}
 if(vm.ch)drawMesh(vm.ch,(P&&P.ch)?mM(vb,P.ch):vb);
@@ -213,7 +224,7 @@ if(vm.br)drawMesh(vm.br,(P&&P.br)?mM(vb,P.br):vb);
 if(vm.mg){
  if(!P)drawMesh(vm.mg,vb);
  else{if(P.mo)drawMesh(vm.mg,mM(vb,P.mo));if(P.mn)drawMesh(vm.mg,mM(vb,P.mn));}}
-if(P&&P.sh&&VMT[ME.team===1?1:0].shell){var sh=VMT[ME.team===1?1:0].shell;drawMesh(sh,mM(vb,mT(P.shA[0],P.shA[1],P.shA[2])));drawMesh(sh,mM(vb,mT(P.shB[0],P.shB[1],P.shB[2])));}
+if(P&&P.sh&&VMT[ME.team===1?1:0].shell){var sh=VMT[ME.team===1?1:0].shell,sa=RLC[7].ang;if(P.sh&1)drawMesh(sh,mM(vb,mM(mT(P.shA[0],P.shA[1],P.shA[2]),mRX(-sa*P.shA[3]))));if(P.sh&2)drawMesh(sh,mM(vb,mM(mT(P.shB[0],P.shB[1],P.shB[2]),mRX(-sa*P.shB[3]))));}
 }
 function drawVM(idx,o){
 var w=WP[idx],vm=VMT[ME.team===1?1:0][idx<6?idx:idx+5],off=vm.off,ba=o.ba||0,bt=o.bt,sx=o.sx||0,sy=o.sy||0,vb;
@@ -234,13 +245,13 @@ spin=0.5*ie*Math.sin(s3*PI*2);ix+=-0.08*ie;iy+=0.05*ie;iz+=0.08*ie;irx+=0.18*ie;
 vb=mM(mT(0.2+ox-sw2*0.16+ks*0.1+ix,-0.19-kb-ks*0.4-sw2*0.02+iy,-0.52-sw2*0.05+kz+ks*0.04+iz),mM(mRZ(rz-q*0.35+ks*0.25+irz),mM(mRY(0.2+sw2*0.85+ry-q*0.28),mM(mRX(-1.3+sw2*0.2+rx+q*1.05+ks*0.2+irx),mRY(spin)))));
 }else{
 var rl=o.rl,env=0,rack=0;
-if(rl>=0){var reu=(RLC[idx]&&RLC[idx].eu)||1,a1=Math.min(1,rl/0.26),a2=Math.min(1,(reu-rl)/(reu<1?0.12:0.22));a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=0;}
+if(rl>=0){var reu=(RLC[idx]&&RLC[idx].eu)||1,a1=Math.min(1,rl/0.26),a2=Math.min(1,(reu-rl)/(reu<1?0.2:0.22));a1=a1*a1*(3-2*a1);a2=a2*a2*(3-2*a2);env=Math.min(a1,a2);rack=0;}
 var kk=o.kick||0,fr=o.fr||0;
 var rpz=(RLC[idx]&&RLC[idx].pose)||[0.015,-0.13,0.02,-0.62,-0.12,0.55];
 vb=mM(mT(off[0]+ox+env*rpz[0],off[1]-oy+env*rpz[1],off[2]+oz+kk*0.07+rack+env*rpz[2]+Math.sin(fr*5)*kk*0.004),
 mM(mRZ(rz+env*rpz[5]+Math.sin(fr*3)*kk*0.05),mM(mRX(rx+env*rpz[3]+kk*0.12+(o.pp||0)*0.25),mRY(-0.04+ry+(o.py||0)*0.25+env*rpz[4]))));
 }
-drawMesh(vm.m,vb);if(!w.knife)drawVMParts(vm,vb,idx,o.rl===undefined?-1:o.rl);
+drawMesh(vm.m,vb);if(!w.knife)drawVMParts(vm,vb,idx,o.rl===undefined?-1:o.rl,o.bl===undefined?-1:o.bl);
 if(trcPend&&lastCam&&!w.knife&&o.sm!==undefined){var tm2=mM(vb,mT(vm.mz[0],vm.mz[1],vm.mz[2]-0.01)),tk=Math.tan(lastCam.fov/2)/Math.tan(65*PI/360),tx0=tm2[12]*tk,ty0=tm2[13]*tk,tz0=-tm2[14],TL=lastCam;trcResolveAll(TL.e[0]+TL.r[0]*tx0+TL.u[0]*ty0+TL.f[0]*tz0,TL.e[1]+TL.r[1]*tx0+TL.u[1]*ty0+TL.f[1]*tz0,TL.e[2]+TL.r[2]*tx0+TL.u[2]*ty0+TL.f[2]*tz0);}
 if(o.sm&&lastCam&&!w.knife){var pm=mM(vb,mT(vm.mz[0],vm.mz[1],vm.mz[2]-0.01)),fk=Math.tan(lastCam.fov/2)/Math.tan(65*PI/360),cx0=pm[12]*fk,cy0=pm[13]*fk,cz0=-pm[14],L=lastCam;smokeAdd(L.e[0]+L.r[0]*cx0+L.u[0]*cy0+L.f[0]*cz0,L.e[1]+L.r[1]*cx0+L.u[1]*cy0+L.f[1]*cz0,L.e[2]+L.r[2]*cx0+L.u[2]*cy0+L.f[2]*cz0,L.f[0],L.f[1],L.f[2],w.k);smkReq=false;}
 if(o.flash>0&&!w.knife){
@@ -392,7 +403,7 @@ if(!onGround)vmVz=vz;else if(!vmWG)vmDip=Math.min(0.1,0.025+Math.abs(vmVz)*0.012
 var vo=null,vidx=0,ls0=vmS,ls1=vmA;
 if(pAlive&&scopeA<0.55){
 vidx=cur;
-vo={bt:bobT,ba:bobAmp,pp:punchP,py:punchY,kick:kick,flash:flash,fr:flashRot,drop:0,eq:switchT,sx:vmSX,sy:vmSY,dip:vmDip,ln:leanA,rl:reloading?Math.min(1,reloadT/WP[cur].rl):-1,sw:swingT,sk:swingK,ins:inspT,sm:smkReq};
+vo={bt:bobT,ba:bobAmp,pp:punchP,py:punchY,kick:kick,flash:flash,fr:flashRot,drop:0,eq:switchT,sx:vmSX,sy:vmSY,dip:vmDip,ln:leanA,rl:reloading?Math.min(1,reloadT/WP[cur].rl):-1,bl:(boltT>=0&&boltD>0)?boltT/boltD:-1,sw:swingT,sk:swingK,ins:inspT,sm:smkReq};
 }else if(!pAlive&&spec){
 vidx=spec.wk;if(spEqB!==spec||spEqW!==spec.wk){spEqT=(spEqB===spec&&spEqW!==undefined)?0:1;spEqB=spec;spEqW=spec.wk;}if(spEqT<1)spEqT=Math.min(1,spEqT+vdt/((WP[spec.wk]&&WP[spec.wk].knife)?0.45:0.34));var sl=lmAt(spec.x,spec.z);ls0=sl[0];ls1=sl[1];
 vo={bt:spec.walk,ba:spec.moving?1:0,kick:spec.kick,flash:spec.flash,fr:spec.id,drop:0,eq:spEqT,rl:-1,sw:1};

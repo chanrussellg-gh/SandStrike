@@ -650,11 +650,15 @@ else{var amT=w.ammo+' / '+w.res;fitFont(amT,150,26,1,12);hx.fillStyle=w.ammo<=5&
 var rowN=0;
 for(k=1;k<=3;k++){
 if(k===1&&!(hudSb?(((hudSb.pri||[]).length>0)||(WP[hudSb.wk]&&WP[hudSb.wk].s===1)):((ME.pri||[]).length>0)))continue;
-var wi=lastIn[k],sel=WP[cur].s===k&&!(gHold&&pAlive),y=H/2-54+(rowN++)*34;
+// slot 1 lists BOTH primaries when you own two (pressing 1 cycles between them)
+var wl=(k===1&&!hudSb&&ME.pri&&ME.pri.length>1)?ME.pri:[lastIn[k]],wj;
+for(wj=0;wj<wl.length;wj++){
+var wi=wl[wj],sel=WP[cur].s===k&&!(gHold&&pAlive)&&(wl.length<2||wi===cur),y=H/2-54+(rowN++)*34;
 panel(W-196,y,172,28);
 if(sel){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,y+1,170,26);}
 hx.textAlign='left';hx.font='bold 13px '+FONT;hx.fillStyle=sel?'#ffb82e':'#8896b0';hx.fillText(String(k),W-184,y+19);
 fitFont(WP[wi].n,132,14,0,9);hx.fillStyle=sel?'#ffffff':'#aab6cc';hx.fillText(WP[wi].n,W-164,y+19);
+}
 }
 if(pAlive&&gType>=0){var gy=H/2-54+rowN*34,gs=gHold;panel(W-196,gy,172,28);if(gs){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,gy+1,170,26);}
 hx.textAlign='left';hx.font='bold 13px '+FONT;hx.fillStyle=gs?'#ffb82e':'#8896b0';hx.fillText('G',W-184,gy+19);

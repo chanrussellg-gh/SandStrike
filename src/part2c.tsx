@@ -880,7 +880,7 @@ if(e.predK){var pka=Date.now()-e.predK;if(r[9]&&r[8]>0&&e.dead&&pka>3500){e.dead
 }
 function mpBot(b,dt){
 if(b.absent){b.dead=true;return;}
-if(b.blind>0)b.blind-=dt;if(b.flash>0)b.flash-=dt;if(b.hurt>0)b.hurt-=dt;b.kick*=Math.exp(-dt*16);
+if(b.blind>0)b.blind-=dt;if(b.flash>0)b.flash-=dt;if(b.hurt>0)b.hurt-=dt;b.kick*=Math.exp(-dt*16);if(b.rld>0)b.rld-=dt;if(b.rld>0&&(b.dead||(b.wk|0)!==(b.rldK|0)))b.rld=0;
 if(!b.dead)b.dAge=0;if(b.dead){b.dAge=(b.dAge||0)+dt;b.fall=Math.min(1,b.fall+dt*2.5);b.moving=false;return;}
 var s=b.sn,n=s?s.length:0,ox=b.x,oz=b.z;
 if(n){
@@ -992,7 +992,7 @@ case 'scope':
 if(MP){e=mpEnt(m.id);if(e&&e!==ME&&!e.dead)scopeHear(e.x,e.z);}
 break;
 case 'rl':
-if(MP){e=mpEnt(m.id);if(e&&e!==ME&&!e.dead)rlSnd(e,WP[m.wk]||WP[0]);}
+if(MP){e=mpEnt(m.id);if(e&&e!==ME&&!e.dead){rlSnd(e,WP[m.wk]||WP[0]);e.rld=(WP[m.wk]||WP[0]).rl||2;e.rldK=(WP[m.wk]?m.wk:0);}}
 break;
 case 'match':mpMatchOver(m);break;
 }

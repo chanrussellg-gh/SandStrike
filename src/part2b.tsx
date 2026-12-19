@@ -226,6 +226,29 @@ if(vm.mg){
  else{if(P.mo)drawMesh(vm.mg,mM(vb,P.mo));if(P.mn)drawMesh(vm.mg,mM(vb,P.mn));}}
 if(P&&P.sh&&VMT[ME.team===1?1:0].shell){var sh=VMT[ME.team===1?1:0].shell,sa=RLC[7].ang;if(P.sh&1)drawMesh(sh,mM(vb,mM(mT(P.shA[0],P.shA[1],P.shA[2]),mRX(-sa*P.shA[3]))));if(P.sh&2)drawMesh(sh,mM(vb,mM(mT(P.shB[0],P.shB[1],P.shB[2]),mRX(-sa*P.shB[3]))));}
 }
+// ===== very simple reload for other players (bots and remote players): only the left arm (swinging about its shoulder), the magazine and the dropped old magazine move, the gun stays put so no arm ever detaches
+var BSH=[-0.29,1.42,0.02];
+function bsRot(a){return mM(mT(BSH[0],BSH[1],BSH[2]),mM(mRX(a),mT(-BSH[0],-BSH[1],-BSH[2])));}
+function bArmKeys(cls,K){var a1=-0.9;
+if(cls==='pistol')return {a0:-0.25,k:[[0,0],[K.rel,0],[K.drop+0.02,a1],[K.grab+0.04,a1],[K.ins-0.02,-0.25],[K.seat,-0.25],[K.seat+0.12,0],[1,0]]};
+if(cls==='shot')return {a0:-0.3,k:[[0,0],[K.eject-0.04,0],[K.eject,-0.15],[K.grab-0.03,a1],[K.grab+0.04,a1],[K.ins1,-0.3],[K.ins2+0.02,-0.3],[K.close,0],[1,0]]};
+return {a0:-0.3,k:[[0,0],[K.rel-0.03,-0.3],[K.drop-0.04,-0.3],[K.drop+0.04,a1],[K.grab+0.04,a1],[K.ins-0.04,-0.3],[K.seat,-0.3],[K.seat+0.14,0],[1,0]]};}
+function bAng(k,u){var i,a,b;if(u<=k[0][0])return k[0][1];for(i=1;i<k.length;i++)if(u<=k[i][0]){a=k[i-1];b=k[i];return a[1]+(b[1]-a[1])*rss((u-a[0])/((b[0]-a[0])||1));}return k[k.length-1][1];}
+function drawBotGun(bm,b,wk,base){
+var g=getBotGun(bm,wk),u=-1,cls,K,ak,a,ad,dt,M;
+if(b.rldK!==undefined&&b.rld>0&&!b.dead&&(b.rldK|0)===wk){u=1-b.rld/(WP[wk].rl||2);u=u<0?0:(u>1?1:u);}
+drawMesh(g,base);
+cls=RLCLS[wk];K=RLK[cls];
+if(u<0||!K){if(g.la)drawMesh(g.la,base);if(g.mg)drawMesh(g.mg,base);return;}
+ak=bArmKeys(cls,K);a=bAng(ak.k,u);
+if(g.la)drawMesh(g.la,mM(base,bsRot(a)));
+if(g.mg){
+ if(cls==='pistol'){dt=(u-K.rel)/0.14;if(dt<0)drawMesh(g.mg,base);else if(dt<1)drawMesh(g.mg,mM(base,mT(0.01*dt,-0.02*dt-0.35*dt*dt,0)));}
+ else if(u<K.drop){var pl=rss((u-K.out+0.05)/0.1);drawMesh(g.mg,mM(base,mM(bsRot(a-ak.a0),mT(0,-0.12*pl,-0.03*pl))));}
+ else{dt=(u-K.drop)/0.14;if(dt<1){ad=bAng(ak.k,K.drop);drawMesh(g.mg,mM(base,mM(mT(-0.06*dt,-0.9*dt*dt,0.02*dt),mM(bsRot(ad-ak.a0),mT(0,-0.12,-0.03)))));}}
+ if(u>=K.grab)drawMesh(g.mg,u<K.ins?mM(base,bsRot(a-ak.a0)):base);
+}
+}
 function drawVM(idx,o){
 var w=WP[idx],vm=VMT[ME.team===1?1:0][idx<6?idx:idx+5],off=vm.off,ba=o.ba||0,bt=o.bt,sx=o.sx||0,sy=o.sy||0,vb;
 var e=o.eq===undefined?1:o.eq,x1=e-1,eb=e>=1?1:1+2.4*x1*x1*x1+1.4*x1*x1,q=1-eb;
@@ -370,7 +393,7 @@ var lm=lmAt(b.x,b.z);gl.uniform2f(U1.sh,lm[0],0.6+0.4*lm[1]);
 gl.uniform3f(U1.tint,b.hurt>0?0.4:0,b.hurt>0?0.05:0,b.hurt>0?0.05:0);
 var bm=getBotMesh(b,((b.x-exx)*(b.x-exx)+(b.z-ezz)*(b.z-ezz))>400),bob=(b.moving&&!b.dead)?Math.abs(Math.sin(b.walk))*0.035:Math.sin(gt*1.8+b.id)*0.006;
 var base=mM(mT(b.x,bob+(b.jy||0),b.z),mM(mRY(-b.yaw),mM(mT((b.ln||0)*0.1,0,0),mM(mRZ(-(b.ln||0)*0.22),mM(mS(1,b.cr?0.8:1,1),mRX((b.dead?b.fall:0)*1.5))))));
-drawMesh(bm.body,base);if(b.dead||!gunDoorHide(b.x,b.z,b.yaw,exx,ezz))drawMesh(getBotGun(bm,(b.wk>=0&&b.wk<=10)?(b.wk|0):0),base);
+drawMesh(bm.body,base);if(b.dead||!gunDoorHide(b.x,b.z,b.yaw,exx,ezz))drawBotGun(bm,b,(b.wk>=0&&b.wk<=10)?(b.wk|0):0,base);
 var hy=b.dead?0:(b.vis?0:Math.sin(gt*0.8+b.id*1.7)*0.4);
 var hm2=mM(base,mM(mT(0,1.56,0),mRY(hy)));drawMesh(bm.head,hm2);if(b.blind>0&&!b.dead)BLH.push([hm2[12],hm2[13]+0.15,hm2[14],0,Math.min(1,b.blind/0.6)]);
 var sw=b.moving&&!b.dead?Math.sin(b.walk)*0.6:0;

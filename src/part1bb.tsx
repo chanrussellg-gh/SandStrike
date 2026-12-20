@@ -931,6 +931,9 @@ var body=[],head=[],leg=[],JK,VS,PN,BT,HT,AC,rn=botSeed(skin,team,hair);
 if(team===0){JK=0x8c6a3a;VS=0x2f3328;PN=0x5a5236;BT=0x241c14;HT=0x4a3b28;AC=0xd04a2a;}
 else{JK=0x2f5fa8;VS=0x39404c;PN=0x2b3442;BT=0x15181d;HT=0x30476b;AC=0x7fc4ff;}
 botTorso(body,team,JK,VS,PN,BT,HT,AC,rn);botHead(head,team,skin,hair,HT,AC,rn);botLegs(leg,team,PN,BT,rn);
-return {body:upload(body),head:upload(head),leg:upload(leg),jk:JK,lo:!!lo};
+// the leg is cut at the knee (y=-0.47) into thigh and shin so the knee can bend; a round knee joint hides the seam
+var th=[],sh=[],li,lj,lt;for(li=0;li+29<leg.length;li+=30){lt=((leg[li+1]+leg[li+11]+leg[li+21])/3>-0.47)?th:sh;for(lj=0;lj<30;lj++)lt.push(leg[li+lj]);}
+Sp(th,0,-0.47,-0.032,0.082,0.082,0.086,vsh(PN,0.8),ML);
+return {body:upload(body),head:upload(head),thigh:upload(th),shin:upload(sh),leg:null,jk:JK,lo:!!lo};
 }
 `;

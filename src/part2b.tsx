@@ -688,20 +688,20 @@ hx.textAlign='center';hx.font='bold 26px '+FONT;
 if(gHold&&gType>=0&&pAlive){fitFont(GN[gType],150,20,1,10);hx.fillStyle='#fff';hx.fillText(GN[gType],W-110,H-31);}
 else if(w.knife){fitFont('BAYONET',150,26,1,12);hx.fillStyle='#fff';hx.fillText('BAYONET',W-110,H-29);}
 else{var amT=w.ammo+' / '+w.res;fitFont(amT,150,26,1,12);hx.fillStyle=w.ammo<=5&&w.mag>5?'#ff5a4a':'#ffffff';hx.fillText(amT,W-110,H-29);}
-var rowN=0;
+var rowY=H/2-54;
 for(k=1;k<=3;k++){
 if(k===1&&!(hudSb?(((hudSb.pri||[]).length>0)||(WP[hudSb.wk]&&WP[hudSb.wk].s===1)):((ME.pri||[]).length>0)))continue;
-// slot 1 lists BOTH primaries when you own two (pressing 1 cycles between them)
-var wl=(k===1&&!hudSb&&ME.pri&&ME.pri.length>1)?ME.pri:[lastIn[k]],wj;
-for(wj=0;wj<wl.length;wj++){
-var wi=wl[wj],sel=WP[cur].s===k&&!(gHold&&pAlive)&&(wl.length<2||wi===cur),y=H/2-54+(rowN++)*34;
-panel(W-196,y,172,28);
-if(sel){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,y+1,170,26);}
+// ONE slot for the primaries: it shows the weapon you hold / last held, and when you own two primaries the other one is listed under it in the same slot (pressing 1 swaps between them)
+var wi=lastIn[k],oth=-1,sel=WP[cur].s===k&&!(gHold&&pAlive),hh=28,y=rowY;
+if(k===1&&!hudSb&&ME.pri&&ME.pri.length>1){if(ME.pri.indexOf(wi)<0)wi=ME.pri[0];oth=ME.pri[0]===wi?ME.pri[1]:ME.pri[0];hh=44;}
+panel(W-196,y,172,hh);
+if(sel){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,y+1,170,hh-2);}
 hx.textAlign='left';hx.font='bold 13px '+FONT;hx.fillStyle=sel?'#ffb82e':'#8896b0';hx.fillText(String(k),W-184,y+19);
 fitFont(WP[wi].n,132,14,0,9);hx.fillStyle=sel?'#ffffff':'#aab6cc';hx.fillText(WP[wi].n,W-164,y+19);
+if(oth>=0){fitFont(WP[oth].n,132,11,0,8);hx.fillStyle='#6f7d96';hx.fillText(WP[oth].n,W-164,y+36);}
+rowY+=hh+6;
 }
-}
-if(pAlive&&gType>=0){var gy=H/2-54+rowN*34,gs=gHold;panel(W-196,gy,172,28);if(gs){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,gy+1,170,26);}
+if(pAlive&&gType>=0){var gy=rowY,gs=gHold;panel(W-196,gy,172,28);if(gs){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,gy+1,170,26);}
 hx.textAlign='left';hx.font='bold 13px '+FONT;hx.fillStyle=gs?'#ffb82e':'#8896b0';hx.fillText('G',W-184,gy+19);
 fitFont(GN[gType],132,14,0,9);hx.fillStyle=gs?'#ffffff':'#aab6cc';hx.fillText(GN[gType],W-164,gy+19);}
 drawFeed();

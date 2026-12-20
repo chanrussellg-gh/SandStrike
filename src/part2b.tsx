@@ -226,6 +226,51 @@ if(vm.mg){
  else{if(P.mo)drawMesh(vm.mg,mM(vb,P.mo));if(P.mn)drawMesh(vm.mg,mM(vb,P.mn));}}
 if(P&&P.sh&&VMT[ME.team===1?1:0].shell){var sh=VMT[ME.team===1?1:0].shell,sa=RLC[7].ang;if(P.sh&1)drawMesh(sh,mM(vb,mM(mT(P.shA[0],P.shA[1],P.shA[2]),mRX(-sa*P.shA[3]))));if(P.sh&2)drawMesh(sh,mM(vb,mM(mT(P.shB[0],P.shB[1],P.shB[2]),mRX(-sa*P.shB[3]))));}
 }
+// ===== character animation (other players and bots): speed-based walk/run cycle with bending knees, legs that turn toward the movement direction, torso bounce / sway / lean,
+// crouch with bent knees, jump tuck, shot recoil and aim pitch, hit flinch, breathing, a floppier death
+function wrapA(a){while(a>3.14159)a-=6.28318;while(a<-3.14159)a+=6.28318;return a;}
+function pivRX(px,py,pz,a){return mM(mT(px,py,pz),mM(mRX(a),mT(-px,-py,-pz)));}
+function botAnim(b){
+var A=b.an||(b.an={}),dt,vx,vz,spd,k,mv,rho,dir,r,amp,K,ph,crA,airA,fall=b.dead?(b.fall||0):0,hy=0,sw,flL,flR,thL,thR,rec,pit,hf,by,sx,rr,lean,hipY,base,ub,tl,tr,i;
+if(b.pgt===undefined||gt-b.pgt>0.3||gt<b.pgt){b.pgt=gt;b.px=b.x;b.pz=b.z;b.svx=0;b.svz=0;b.ph=b.ph||0;b.lgY=0;b.dirA=1;b.crA=b.cr?1:0;b.airA=0;b.hfA=0;}
+dt=gt-b.pgt;
+if(dt>0.0005){
+ vx=(b.x-b.px)/dt;vz=(b.z-b.pz)/dt;if(vx*vx+vz*vz>225){vx=b.svx;vz=b.svz;}
+ k=Math.min(1,dt*8);b.svx+=(vx-b.svx)*k;b.svz+=(vz-b.svz)*k;b.px=b.x;b.pz=b.z;b.pgt=gt;
+ spd=Math.hypot(b.svx,b.svz);if(b.dead)spd=0;
+ if(spd>0.5){rho=wrapA(Math.atan2(b.svx,-b.svz)-b.yaw);dir=1;if(Math.abs(rho)>1.7){rho=wrapA(rho+(rho>0?-3.14159:3.14159));dir=-1;}rho=rho<-0.95?-0.95:(rho>0.95?0.95:rho);}else{rho=0;dir=b.dirA;}
+ b.lgY+=(rho-b.lgY)*Math.min(1,dt*10);b.dirA=dir;b.asp=spd;
+ b.ph+=dt*Math.min(spd,6)*2.2*dir;
+ b.crA+=((b.cr&&!b.dead?1:0)-b.crA)*Math.min(1,dt*10);
+ b.airA+=(((b.jy||0)>0.08&&!b.dead?1:0)-b.airA)*Math.min(1,dt*12);
+ b.hfA+=((b.hurt>0?1:0)-b.hfA)*Math.min(1,dt*(b.hurt>0?30:9));
+}
+spd=b.asp||0;ph=b.ph;crA=b.crA;airA=b.airA;hf=b.hfA;
+mv=Math.max(0,Math.min(1,(spd-0.2)/0.7));r=Math.min(1.3,spd/3.8)*mv;
+amp=(0.16+0.5*r)*mv*(1-0.6*crA)*(1-0.7*airA);K=(0.12+0.8*r)*mv;
+thL=amp*Math.sin(ph);thR=-thL;
+flL=0.05+K*Math.max(0,Math.cos(ph)*b.dirA);flR=0.05+K*Math.max(0,-Math.cos(ph)*b.dirA);
+thL+=1.05*crA+0.55*airA+fall*0.35;thR+=1.05*crA-0.15*airA-fall*0.2;
+flL+=1.2*crA+0.9*airA+fall*0.5;flR+=1.2*crA+0.5*airA+fall*0.3;
+hipY=0.92-0.25*crA;
+by=-0.25*crA+(0.012+0.032*r)*(1-Math.abs(Math.sin(ph)))*mv+0.004*Math.sin(gt*1.7+b.id)*(1-mv);
+sx=0.013*r*Math.sin(ph);rr=-0.028*r*Math.sin(ph)+0.008*Math.sin(gt*0.9+b.id*2)*(1-mv)+0.05*hf*((b.id&1)?1:-1);
+lean=0.07*r+0.13*crA-0.13*hf;
+rec=Math.max(0,b.kick||0);pit=Math.max(-0.7,Math.min(0.7,b.pit||0));
+base=mM(mT(b.x,(b.jy||0),b.z),mM(mRY(-b.yaw),mM(mT((b.ln||0)*0.1,0,0),mM(mRZ(-(b.ln||0)*0.22),mRX(fall*1.5)))));
+ub=mM(base,mM(mT(sx,by,0),mM(mT(0,hipY,0),mM(mRZ(rr),mM(mRX(lean-rec*0.03),mT(0,-hipY,0))))));
+A.base=base;A.ub=ub;
+A.gb=mM(ub,pivRX(0,1.42,0.02,rec*0.085+pit*0.9+0.012*Math.sin(ph*2+1)*r+0.004*Math.sin(gt*1.3+b.id)*(1-mv)));
+hy=b.dead?0:(b.vis?0:Math.sin(gt*0.8+b.id*1.7)*0.4);
+A.hm=mM(ub,mM(mT(0,1.56,0),mM(mRZ(-rr*0.6),mM(mRY(hy),mRX(pit*0.5+rec*0.02+0.1*hf)))));
+for(i=0;i<2;i++){
+ var sd=i?-1:1,th=i?thR:thL,fl=i?flR:flL,hm=mM(base,mM(mT(0.1*sd,hipY,0),mM(mRY(-b.lgY),mM(mRZ(fall*0.18*sd),mRX(th)))));
+ if(i)tr=hm;else tl=hm;
+ var sm=mM(hm,mM(mT(0,-0.47,-0.03),mM(mRX(-fl),mT(0,0.47,0.03))));
+ if(i)A.sr=sm;else A.sl=sm;
+}
+A.tl=tl;A.tr=tr;
+return A;}
 // ===== very simple reload for other players (bots and remote players): only the left arm (swinging about its shoulder), the magazine and the dropped old magazine move, the gun stays put so no arm ever detaches
 var BSH=[-0.29,1.42,0.02];
 function bsRot(a){return mM(mT(BSH[0],BSH[1],BSH[2]),mM(mRX(a),mT(-BSH[0],-BSH[1],-BSH[2])));}
@@ -391,14 +436,10 @@ if(b===spec||b.absent||!inSph(b.x,(b.jy||0)+0.9,b.z,2.2))continue;
 var fAl=b.dead?Math.max(0,Math.min(1,(5-(b.dAge||0))/2)):1;if(fAl<=0)continue;if(fAl<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(U1.al,fAl);}
 var lm=lmAt(b.x,b.z);gl.uniform2f(U1.sh,lm[0],0.6+0.4*lm[1]);
 gl.uniform3f(U1.tint,b.hurt>0?0.4:0,b.hurt>0?0.05:0,b.hurt>0?0.05:0);
-var bm=getBotMesh(b,((b.x-exx)*(b.x-exx)+(b.z-ezz)*(b.z-ezz))>400),bob=(b.moving&&!b.dead)?Math.abs(Math.sin(b.walk))*0.035:Math.sin(gt*1.8+b.id)*0.006;
-var base=mM(mT(b.x,bob+(b.jy||0),b.z),mM(mRY(-b.yaw),mM(mT((b.ln||0)*0.1,0,0),mM(mRZ(-(b.ln||0)*0.22),mM(mS(1,b.cr?0.8:1,1),mRX((b.dead?b.fall:0)*1.5))))));
-drawMesh(bm.body,base);if(b.dead||!gunDoorHide(b.x,b.z,b.yaw,exx,ezz))drawBotGun(bm,b,(b.wk>=0&&b.wk<=10)?(b.wk|0):0,base);
-var hy=b.dead?0:(b.vis?0:Math.sin(gt*0.8+b.id*1.7)*0.4);
-var hm2=mM(base,mM(mT(0,1.56,0),mRY(hy)));drawMesh(bm.head,hm2);if(b.blind>0&&!b.dead)BLH.push([hm2[12],hm2[13]+0.15,hm2[14],0,Math.min(1,b.blind/0.6)]);
-var sw=b.moving&&!b.dead?Math.sin(b.walk)*0.6:0;
-drawMesh(bm.leg,mM(base,mM(mT(0.1,0.92,0),mRX(sw))));
-drawMesh(bm.leg,mM(base,mM(mT(-0.1,0.92,0),mRX(-sw))));
+var bm=getBotMesh(b,((b.x-exx)*(b.x-exx)+(b.z-ezz)*(b.z-ezz))>400),A=botAnim(b);
+drawMesh(bm.body,A.ub);if(b.dead||!gunDoorHide(b.x,b.z,b.yaw,exx,ezz))drawBotGun(bm,b,(b.wk>=0&&b.wk<=10)?(b.wk|0):0,A.gb);
+var hm2=A.hm;drawMesh(bm.head,hm2);if(b.blind>0&&!b.dead)BLH.push([hm2[12],hm2[13]+0.15,hm2[14],0,Math.min(1,b.blind/0.6)]);
+drawMesh(bm.thigh,A.tl);drawMesh(bm.shin,A.sl);drawMesh(bm.thigh,A.tr);drawMesh(bm.shin,A.sr);
 if(fAl<1){gl.uniform1f(U1.al,1);gl.disable(gl.BLEND);}
 }
 gl.uniform3f(U1.tint,0,0,0);gl.uniform2f(U1.sh,1,1);

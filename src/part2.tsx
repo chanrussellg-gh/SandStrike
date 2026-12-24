@@ -50,18 +50,20 @@ function buyById(id){for(var i=0;i<BUY.length;i++)if(BUY[i].id===id)return BUY[i
 // in multiplayer a team with only one player on it is exempt from the bomb/defuser-carrier grenade rule
 function soloTeam(e){return !!MP&&[ME].concat(bots).filter(function(x){return !x.absent&&x.team===e.team;}).length<2;}
 function ecoCan(e,it,offer){
-if(it.g!==undefined&&e!==ME)return 'BOTS CANNOT BUY GRENADES';
 if(!it)return 'UNKNOWN ITEM';
+// what you already own is checked FIRST, so an owned weapon / kevlar / grenade is always shown as owned in the buy menu even when you can no longer afford its price
+if(it.w!==undefined){if(it.c<=3){if(e.pri.indexOf(it.w)>=0)return 'ALREADY OWNED';}else if(e.sec===it.w)return 'ALREADY OWNED';}
+else if(it.g!==undefined){if(e.grs.indexOf(it.g)>=0)return 'ALREADY OWNED';}
+else if(it.k){if(e.kev)return 'ALREADY EQUIPPED';}
+if(it.g!==undefined&&e!==ME)return 'BOTS CANNOT BUY GRENADES';
 if(it.p>(e.mo||0))return 'NOT ENOUGH MONEY';
 if(it.w!==undefined){
-if(it.c<=3){if(e.pri.indexOf(it.w)>=0)return 'ALREADY OWNED';if(e.pri.length>=2)return 'PRIMARY SLOTS FULL';}
-else{if(e.sec===it.w)return 'ALREADY OWNED';}
+if(it.c<=3){if(e.pri.length>=2)return 'PRIMARY SLOTS FULL';}
 }else if(it.g!==undefined){
 if((e===bomb.carrier||e.kit)&&!soloTeam(e))return 'BOMB / DEFUSER CARRIERS CANNOT BUY GRENADES';
 if(!offer||offer.indexOf(it.g)<0)return 'NOT AVAILABLE THIS ROUND';
 if(e.grs.length>=2)return 'GRENADE SLOTS FULL';
-if(e.grs.indexOf(it.g)>=0)return 'ALREADY OWNED';
-}else if(it.k){if(e.kev)return 'ALREADY EQUIPPED';}
+}
 return '';
 }
 function ecoApply(e,it){

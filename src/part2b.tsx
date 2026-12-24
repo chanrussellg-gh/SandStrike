@@ -701,9 +701,14 @@ fitFont(WP[wi].n,132,14,0,9);hx.fillStyle=sel?'#ffffff':'#aab6cc';hx.fillText(WP
 if(oth>=0){fitFont(WP[oth].n,132,11,0,8);hx.fillStyle='#6f7d96';hx.fillText(WP[oth].n,W-164,y+36);}
 rowY+=hh+6;
 }
-if(pAlive&&gType>=0){var gy=rowY,gs=gHold;panel(W-196,gy,172,28);if(gs){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,gy+1,170,26);}
+if(pAlive&&gType>=0){var gy=rowY,gs=gHold,go=-1,gi2,gh=28;
+// ONE grenade slot: when you carry two grenades the other one is listed under the selected one, like the primary slot
+for(gi2=0;gi2<ME.grs.length;gi2++)if(ME.grs[gi2]!==gType&&GN[ME.grs[gi2]]){go=ME.grs[gi2];break;}
+if(go>=0)gh=44;
+panel(W-196,gy,172,gh);if(gs){hx.strokeStyle='#ffb82e';hx.lineWidth=2;hx.strokeRect(W-195,gy+1,170,gh-2);}
 hx.textAlign='left';hx.font='bold 13px '+FONT;hx.fillStyle=gs?'#ffb82e':'#8896b0';hx.fillText('G',W-184,gy+19);
-fitFont(GN[gType],132,14,0,9);hx.fillStyle=gs?'#ffffff':'#aab6cc';hx.fillText(GN[gType],W-164,gy+19);}
+fitFont(GN[gType],132,14,0,9);hx.fillStyle=gs?'#ffffff':'#aab6cc';hx.fillText(GN[gType],W-164,gy+19);
+if(go>=0){fitFont(GN[go],132,11,0,8);hx.fillStyle='#6f7d96';hx.fillText(GN[go],W-164,gy+36);}}
 drawFeed();
 }
 var dropCap={txt:'',t:0,k:''},pbS='carried',pkS='none',bombSeenT=0,bombDropSeenT=0,kitSeenT=0;
